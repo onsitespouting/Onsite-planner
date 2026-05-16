@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Onsite Roof Planner</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f2f0eb;--surface:#fff;--border:#dedad0;--text:#111;--muted:#888;
+  --red:#cc2200;--yellow:#1a4fd6;--green:#046c4e;
+  --mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans',sans-serif;
+}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
+input,select,button,textarea{font-family:var(--sans);font-size:14px}
+.hdr{background:var(--text);color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.logo{font-family:var(--mono);font-size:13px}.logo span{color:#555}
+.tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
+.tab{flex:1;padding:10px 4px;font-size:12px;font-weight:500;text-align:center;border:none;background:none;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+.tab.on{color:var(--text);border-bottom-color:var(--text)}
+.pages{flex:1;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.pg{position:absolute;inset:0;overflow-y:auto;padding:14px 14px 80px;display:none}.pg.on{display:block}
+.fl{margin-bottom:12px}
+.fl label{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-bottom:3px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.fl input,.fl select,.fl textarea{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);outline:none;-webkit-appearance:none}
+.fl input:focus,.fl select:focus,.fl textarea:focus{border-color:var(--text)}
+.fl textarea{min-height:70px;resize:vertical;line-height:1.5}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sec{font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:16px 0 10px;padding-bottom:5px;border-bottom:1px solid var(--border)}.sec:first-child{margin-top:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 13px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn.dk{background:var(--text);color:#fff;border-color:var(--text)}
+.btn.sm{font-size:11px;padding:5px 10px}
+.btn.sel{box-shadow:0 0 0 2px var(--text)}
+.btn:disabled{opacity:0.4;cursor:not-allowed}
+.sp{display:none;flex-direction:row;flex:1;overflow:hidden}.sp.on{display:flex}
+.lp{width:155px;flex-shrink:0;display:flex;flex-direction:column;background:var(--surface);border-right:1px solid var(--border);overflow:hidden}
+.abar{padding:5px 6px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+.abar-row{display:flex;gap:4px;align-items:center}
+.abar input{flex:1;padding:5px 7px;border:1px solid var(--border);border-radius:6px;font-size:11px;background:var(--bg);color:var(--text);outline:none;min-width:0}
+.tb{padding:4px 6px;border-bottom:1px solid var(--border);display:flex;gap:3px;flex-wrap:wrap;align-items:center;flex-shrink:0}
+.tg{display:flex;gap:3px;padding-right:5px;border-right:1px solid var(--border);align-items:center}.tg:last-child{border-right:none;padding-right:0}
+.sb{padding:3px 6px;background:var(--text);color:rgba(255,255,255,0.65);font-family:var(--mono);font-size:9px;display:flex;align-items:center;gap:4px;flex-shrink:0;min-height:20px;line-height:1.3}
+.sd{width:5px;height:5px;border-radius:50%;background:#555;flex-shrink:0}.sd.g{background:#44dd77}.sd.r{background:#ff4444}
+/* IMAGE CONTROLS — vertical sliders rotated */
+.ic{padding:5px 6px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--bg)}
+.ic-row{display:flex;align-items:center;gap:4px;margin-bottom:3px}
+.ic-row:last-child{margin-bottom:0}
+.ic-lbl{font-family:var(--mono);font-size:9px;color:var(--muted);min-width:26px}
+.ic-row input[type=range]{flex:1;height:16px;accent-color:var(--text)}
+.ic-val{font-family:var(--mono);font-size:9px;color:var(--text);min-width:26px;text-align:right}
+/* POPUP */
+.pp{padding:8px;border-bottom:1px solid var(--border);background:#fafaf8;flex-shrink:0;display:none}
+.pp.on{display:block}
+.pp-title{font-family:var(--mono);font-size:10px;font-weight:500;color:var(--text);margin-bottom:6px}
+.pp-lbl{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:2px}
+.pp-inp{width:100%;font-family:var(--mono);font-size:16px;font-weight:500;padding:5px 7px;border:1px solid var(--border);border-radius:5px;outline:none;-webkit-appearance:none;margin-bottom:6px}
+.pp-inp:focus{border-color:var(--text)}
+.pp-inp.ord{font-size:13px;background:#f0f7f0;color:var(--green);border-color:#a8d5b5}
+.pp-hint{font-family:var(--mono);font-size:9px;color:var(--muted);margin-bottom:6px}
+.pp-btns{display:flex;gap:4px}
+.pp-btns button{flex:1;padding:6px 4px;border-radius:5px;font-size:11px;font-weight:500;cursor:pointer;border:1px solid var(--border)}
+.pp-ok{background:var(--text);color:#fff;border-color:var(--text)!important}
+.pp-skip{background:none;color:var(--muted)}
+.pp-cancel{background:none;color:var(--red);border-color:#fca5a5!important}
+/* TOTALS */
+.tot{flex:1;overflow-y:auto;padding:8px;padding-bottom:4px}
+.tot-sec{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:8px 0 4px;padding-bottom:3px;border-bottom:1px solid var(--border)}.tot-sec:first-child{margin-top:0}
+.tot-r{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.tl{font-family:var(--mono);font-size:9px;color:var(--muted)}
+.tv{font-family:var(--mono);font-size:12px;font-weight:500}
+.tv.g{color:var(--green)}
+.tally-line{font-family:var(--mono);font-size:11px;color:var(--text);padding:1px 0}
+.tot-acts{display:flex;gap:4px;padding:6px 8px;border-top:1px solid var(--border);flex-shrink:0;background:var(--surface)}
+/* CANVAS */
+.ca{flex:1;position:relative;overflow:hidden;background:#1a1a1a;touch-action:none;min-width:0}
+#mc,#dc{position:absolute;inset:0;width:100%;height:100%}
+#dc{touch-action:none;cursor:crosshair}
+/* LONG HOLD INDICATOR */
+#holdRing{position:absolute;pointer-events:none;display:none}
+/* MODAL */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center;padding:16px}.modal.on{display:flex}
+.mb{background:var(--surface);border-radius:10px;max-width:420px;width:100%;padding:18px;max-height:85vh;overflow-y:auto}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-weight:500}
+.kr{display:flex;gap:6px;margin-bottom:8px}
+.kr input{flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-family:var(--mono);font-size:11px;background:var(--bg);outline:none}
+.spin{width:11px;height:11px;border:2px solid rgba(255,255,255,0.35);border-top-color:#fff;border-radius:50%;animation:sp .6s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="logo">onsite<span>·</span>planner</div>
+  <div style="display:flex;gap:6px">
+    <button class="btn sm" style="color:#fff;border-color:#444;background:none" onclick="document.getElementById('km').classList.add('on')">Keys</button>
+    <button class="btn sm dk" onclick="exportJob()">Export</button>
+  </div>
+</div>
+<div class="tabs">
+  <button class="tab on" id="t-c" onclick="showTab('c')">Job</button>
+  <button class="tab" id="t-s" onclick="showTab('s')">Roof Plan</button>
+</div>
+<div style="flex:1;overflow:hidden;position:relative;display:flex;flex-direction:column" id="contentArea"><div class="pages" id="pages" style="flex:1;overflow:hidden;position:relative">
+  <div class="pg on" id="pg-c">
+    <div class="sec">Customer</div>
+    <div class="g2">
+      <div class="fl"><label>First name</label><input type="text" id="fname" placeholder="Jane"></div>
+      <div class="fl"><label>Last name</label><input type="text" id="lname" placeholder="Smith"></div>
+    </div>
+    <div class="fl"><label>Phone</label><input type="tel" id="phone" placeholder="+64 21 000 0000"></div>
+    <div class="fl"><label>Email</label><input type="email" id="email" placeholder="jane@example.com"></div>
+    <div class="fl"><label>Address</label>
+      <div class="ac-wrap">
+        <input type="text" id="address" placeholder="82 Denny Hulme Drive, Mount Maunganui"
+          oninput="onAddressInput(this.value)"
+          onkeydown="acKeydown(event)"
+          autocomplete="off">
+        <div class="ac-list" id="acList"></div>
+      </div>
+    </div>
+    <div class="sec">Job</div>
+    <div class="g2">
+      <div class="fl"><label>Job type</label><select id="jobtype"><option>Internal Conversion</option><option>Continuous spouting</option><option>125 box gutter</option><option>Other</option></select></div>
+      <div class="fl"><label>Date</label><input type="date" id="jobdate"></div>
+    </div>
+    <div class="fl"><label>Gutter colour</label>
+      <select id="gutcolour">
+        <option value="">— Select colour —</option>
+        <option>Titania</option>
+        <option>Cloud</option>
+        <option>Sandscape</option>
+        <option>Gull Grey</option>
+        <option>Stonepeak Matte</option>
+        <option>Sandstone Grey</option>
+        <option>Tidal Drift Matte</option>
+        <option>Sandbar</option>
+        <option>Lichen</option>
+        <option>Mist Green</option>
+        <option>Permanent Green</option>
+        <option>Pioneer Red</option>
+        <option>Scoria</option>
+        <option>Ironsand</option>
+        <option>Karaka</option>
+        <option>New Denim Blue</option>
+        <option>Grey Friars</option>
+        <option>Thunder Grey</option>
+        <option>Windsor Grey</option>
+        <option>Slate</option>
+        <option>Flaxpod Matte</option>
+        <option>Flaxpod</option>
+        <option>Ebony</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="fl"><label>No. of downpipes</label><input type="number" id="downpipes" placeholder="0" min="0"></div>
+    <div class="fl"><label>Notes</label><textarea id="jobnotes" placeholder="Describe the work..."></textarea></div>
+    <div class="sec">Property</div>
+    <div class="g2">
+      <div class="fl"><label>Type</label><select id="proptype"><option>House</option><option>Townhouse</option><option>Apartment</option><option>Commercial</option></select></div>
+      <div class="fl"><label>Year built</label><input type="number" id="yearbuilt" placeholder="1995"></div>
+    </div>
+    <div class="fl"><label>Access notes</label><input type="text" id="access" placeholder="Side gate, key under mat..."></div>
+    <div class="sec">Photos</div>
+    <button class="btn dk" onclick="document.getElementById('pi').click()" style="width:100%;margin-bottom:8px">+ Add photos</button>
+    <input type="file" id="pi" accept="image/*" multiple style="display:none" onchange="addPhotos(this)">
+    <div id="pgrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
+  </div>
+  <div class="pg" id="pg-s"></div>
+</div>
+
+<div class="sp" id="sketchPage">
+  <div class="lp">
+    <div class="abar">
+      <div class="abar-row">
+        <input type="text" id="ai" placeholder="Enter address...">
+      </div>
+      <div class="abar-row">
+        <button class="btn sm dk" id="bf" onclick="fetchMap()" style="flex:1">Fetch satellite</button>
+      </div>
+    </div>
+    <div class="tb">
+      <div class="tg">
+        <button class="btn sm sel" id="tg" onclick="setTool('gutter')"><span style="color:#cc2200;font-size:10px">●</span> G</button>
+        <button class="btn sm" id="tf" onclick="setTool('fascia')"><span style="color:#1a4fd6;font-size:10px">●</span> F</button>
+      </div>
+      <div class="tg">
+        <button class="btn sm" onclick="undoLast()">↩</button>
+        <button class="btn sm" onclick="clearAll()">Clr</button>
+      </div>
+      <div class="tg">
+        <button class="btn sm" id="bcl" onclick="toggleClean()">Clean</button>
+        <button class="btn sm dk" onclick="exportSketch()">Save</button>
+      </div>
+    </div>
+    <div class="sb"><div class="sd" id="sd"></div><span id="st">Fetch satellite or upload — tap to draw</span></div>
+
+    <!-- IMAGE CONTROLS -->
+    <div class="ic">
+      <div class="ic-row">
+        <span class="ic-lbl">Rotate</span>
+        <input type="range" id="rotSlider" min="-180" max="180" value="0" oninput="updateTransform()">
+        <span class="ic-val" id="rotVal">0°</span>
+      </div>
+      <div class="ic-row">
+        <span class="ic-lbl">Zoom</span>
+        <input type="range" id="zoomSlider" min="50" max="300" value="100" oninput="updateTransform()">
+        <span class="ic-val" id="zoomVal">100%</span>
+      </div>
+      <div class="ic-row">
+        <span class="ic-lbl">Left↔</span>
+        <input type="range" id="panXSlider" min="-300" max="300" value="0" oninput="updateTransform()">
+        <span class="ic-val" id="panXVal">0</span>
+      </div>
+      <div class="ic-row">
+        <span class="ic-lbl">Up↕</span>
+        <input type="range" id="panYSlider" min="-300" max="300" value="0" oninput="updateTransform()">
+        <span class="ic-val" id="panYVal">0</span>
+      </div>
+    </div>
+
+    <!-- POPUP -->
+    <div class="pp" id="pp">
+      <div class="pp-title" id="pp-title">G — gutter</div>
+      <div class="pp-lbl">Actual (m)</div>
+      <input type="number" class="pp-inp" id="pp-actual" min="0" step="0.1" placeholder="0.0" inputmode="decimal">
+      <div class="pp-lbl">Order</div>
+      <input type="text" class="pp-inp ord" id="pp-order" placeholder="e.g. 1@5.5" autocomplete="off" autocorrect="off" spellcheck="false">
+      <div class="pp-hint">e.g. 1@5.5  or  1@7.0+1@4.8</div>
+      <div class="pp-btns">
+        <button class="pp-ok" onclick="ppConfirm()">Save</button>
+        <button class="pp-skip" onclick="ppSkip()">Skip</button>
+        <button class="pp-cancel" onclick="ppCancel()">✕</button>
+      </div>
+    </div>
+
+    <div class="tot">
+      <div class="tot-sec">Order tally</div>
+      <div class="tally-line" id="tally-48">4.8m: —</div>
+      <div class="tally-line" id="tally-55">5.5m: —</div>
+      <div class="tally-line" id="tally-70">7.0m: —</div>
+      <div class="tot-sec">Totals</div>
+      <div class="tot-r"><span class="tl">Gutter total</span><span class="tv" id="g-act">— m</span></div>
+      <div class="tot-r"><span class="tl">Fascia total</span><span class="tv" id="f-act">— m</span></div>
+      <div class="tot-r"><span class="tl">Fascia order</span><span class="tv g" id="f-ord">— m</span></div>
+    </div>
+    <div class="tot-acts">
+      <button class="btn sm dk" onclick="exportJob()" style="flex:1">Export</button>
+      <button class="btn sm" onclick="shareJob()" style="flex:1">Share</button>
+    </div>
+  </div>
+
+  <div class="ca" id="ca">
+    <canvas id="mc"></canvas>
+    <canvas id="dc"></canvas>
+    <canvas id="holdCanvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
+    <!-- Floating order input overlay on canvas -->
+    <div id="orderOverlay" style="display:none;position:absolute;z-index:100;background:#fff;border:2.5px solid #1a4fd6;border-radius:9px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,0.35);min-width:180px;">
+      <div id="oo-title" style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#1a4fd6;font-weight:600;margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em"></div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#888;margin-bottom:3px;text-transform:uppercase">Order lengths</div>
+      <input type="text" id="oo-inp" placeholder="e.g. 1@5.5+1@4.8" autocomplete="off" autocorrect="off" spellcheck="false"
+        style="width:100%;font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:500;padding:6px 8px;border:1px solid #ddd;border-radius:5px;outline:none;color:#046c4e;background:#f0f7f0;margin-bottom:8px">
+      <div style="display:flex;gap:6px">
+        <button id="oo-ok" style="flex:1;padding:7px;background:#111;color:#fff;border:none;border-radius:5px;font-size:13px;font-weight:500;cursor:pointer">Save</button>
+        <button id="oo-cancel" style="flex:1;padding:7px;background:none;border:1px solid #ddd;border-radius:5px;font-size:13px;cursor:pointer;color:#888">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div><!-- end contentArea -->
+
+<div class="modal" id="km">
+  <div class="mb">
+    <div class="mh">Settings <button class="btn sm" onclick="document.getElementById('km').classList.remove('on')">X</button></div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Google Maps key — needed to fetch satellite. Upload works without a key.</div>
+    <div class="kr"><input type="text" id="gki" placeholder="AIza..."></div>
+    <button class="btn dk" style="width:100%" onclick="saveKeys()">Save keys</button>
+  </div>
+</div>
+
+<script>
+// ── STATE ─────────────────────────────────────────────────────
+var gmapKey = localStorage.getItem('op_gmap') || '';
+var tool = 'gutter';
+var gutters = [];       // saved gutter runs [{id, points, segActuals}]
+var gutterCount = 0;
+var activeGutter = null; // run being drawn
+var fasciaRuns = [];
+var fasciaCount = 0;
+var activeFascia = null;
+var pendingGutter = null;
+var gutterFirst = null;
+var cleanMode = false;
+var mapImg = null;
+var mapLat = -37.6;
+var mapZoom = 21;
+var pinX = -1, pinY = -1; // address pin position on canvas
+var imgRotation = 0;
+var imgZoom = 1;
+var panX = 0;
+var panY = 0;
+var labelBoxes = [];
+var pendingPopupType = '';
+var pendingFasciaIdx = -1;
+var pendingSegIdx = -1;
+
+// addrFetchTimer declared in autocomplete section below
+var addrFetchTimer = null;
+
+async function fetchMapBackground(addr){
+  // Fetch silently without switching tabs or changing status bar visibly
+  if(!gmapKey) return;
+  try {
+    var geoUrl='https://maps.googleapis.com/maps/api/geocode/json?address='+encodeURIComponent(addr)+'&key='+gmapKey;
+    var geoR=await fetch(geoUrl);
+    var geoData=await geoR.json();
+    if(geoData.results&&geoData.results.length>0){
+      mapLat=geoData.results[0].geometry.location.lat;
+    }
+    var url='https://maps.googleapis.com/maps/api/staticmap?center='+encodeURIComponent(addr)+'&zoom=21&size=640x640&maptype=satellite&key='+gmapKey;
+    var r=await fetch(url);
+    if(!r.ok) return;
+    var blob=await r.blob();
+    if(blob.size<5000) return;
+    var src=await new Promise(function(res){var rd=new FileReader();rd.onload=function(e){res(e.target.result);};rd.readAsDataURL(blob);});
+    loadImg(src,true);
+    // Show subtle ready indicator on Roof Plan tab
+    document.getElementById('t-s').textContent='Roof Plan ✓';
+    document.getElementById('t-s').style.color='#046c4e';
+  } catch(e){
+    // Silent fail — user can always fetch manually
+  }
+}
+
+var mc = document.getElementById('mc');
+var dc = document.getElementById('dc');
+var hc = document.getElementById('holdCanvas');
+var mCtx = mc.getContext('2d');
+var dCtx = dc.getContext('2d');
+var hCtx = hc.getContext('2d');
+var ca = document.getElementById('ca');
+var pp = document.getElementById('pp');
+var ppActual = document.getElementById('pp-actual');
+var ppOrder = document.getElementById('pp-order');
+
+if (gmapKey) document.getElementById('gki').value = gmapKey;
+document.getElementById('jobdate').value = new Date().toISOString().split('T')[0];
+ppActual.addEventListener('keydown', function(e){ if(e.key==='Enter'){e.preventDefault();ppOrder.focus();} });
+ppOrder.addEventListener('keydown', function(e){ if(e.key==='Enter'){e.preventDefault();ppConfirm();} });
+
+// ── TABS ─────────────────────────────────────────────────────
+function showTab(n) {
+  ['c','s'].forEach(function(x){
+    document.getElementById('t-'+x).classList.toggle('on',x===n);
+    if(x!=='s') document.getElementById('pg-'+x).classList.toggle('on',x===n);
+  });
+  if(n==='s'){
+    document.getElementById('pages').style.display='none';
+    document.getElementById('sketchPage').classList.add('on');
+    setTimeout(resize,50);
+  } else {
+    document.getElementById('pages').style.display='';
+    document.getElementById('sketchPage').classList.remove('on');
+  }
+}
+
+function saveKeys(){
+  gmapKey=document.getElementById('gki').value.trim();
+  if(gmapKey) localStorage.setItem('op_gmap',gmapKey);
+  document.getElementById('km').classList.remove('on');
+  setSt('Keys saved','g');
+}
+
+function resize(){
+  var w=ca.clientWidth, h=ca.clientHeight;
+  mc.width=w; mc.height=h; dc.width=w; dc.height=h;
+  hc.width=w; hc.height=h;
+  drawBg(); redraw();
+}
+window.addEventListener('resize',function(){
+  if(document.getElementById('sketchPage').classList.contains('on')) resize();
+});
+
+function setSt(msg,c){
+  document.getElementById('st').textContent=msg;
+  document.getElementById('sd').className='sd'+(c?' '+c:'');
+}
+
+// ── IMAGE TRANSFORM ───────────────────────────────────────────
+function updateTransform(){
+  imgRotation = parseInt(document.getElementById('rotSlider').value);
+  imgZoom = parseInt(document.getElementById('zoomSlider').value) / 100;
+  panX = parseInt(document.getElementById('panXSlider').value);
+  panY = parseInt(document.getElementById('panYSlider').value);
+  document.getElementById('rotVal').textContent = imgRotation + '°';
+  document.getElementById('zoomVal').textContent = Math.round(imgZoom*100) + '%';
+  document.getElementById('panXVal').textContent = panX;
+  document.getElementById('panYVal').textContent = panY;
+  drawBg(); redraw();
+}
+
+// ── MAP FETCH ─────────────────────────────────────────────────
+async function fetchMap(){
+  var addr=document.getElementById('ai').value.trim();
+  if(!addr){setSt('Enter an address first','r');return;}
+  if(!gmapKey){document.getElementById('km').classList.add('on');return;}
+  var btn=document.getElementById('bf');
+  btn.disabled=true; btn.innerHTML='...';
+  setSt('Fetching...');
+  try{
+    var geoUrl='https://maps.googleapis.com/maps/api/geocode/json?address='+encodeURIComponent(addr)+'&key='+gmapKey;
+    var geoR=await fetch(geoUrl);
+    var geoData=await geoR.json();
+    var lat=mapLat, lng=0;
+    if(geoData.results&&geoData.results.length>0){
+      lat=geoData.results[0].geometry.location.lat;
+      lng=geoData.results[0].geometry.location.lng;
+      mapLat=lat;
+    }
+    var url='https://maps.googleapis.com/maps/api/staticmap?center='+encodeURIComponent(addr)+'&zoom=21&size=640x640&maptype=satellite&key='+gmapKey;
+    var r=await fetch(url);
+    if(!r.ok) throw new Error('Fetch failed — check Google Maps key');
+    var blob=await r.blob();
+    if(blob.size<5000) throw new Error('Address not found. Add New Zealand.');
+    var src=await new Promise(function(res){var rd=new FileReader();rd.onload=function(e){res(e.target.result);};rd.readAsDataURL(blob);});
+    loadImg(src, true);
+    setSt('Loaded — tap to draw. Use rotate/zoom to align.','g');
+  }catch(e){setSt('Error: '+e.message,'r');}
+  btn.disabled=false; btn.innerHTML='Fetch';
+}
+
+function loadUpload(input){
+  var file=input.files[0]; if(!file) return;
+  var r=new FileReader();
+  r.onload=function(e){loadImg(e.target.result,false);setSt('Photo loaded — tap to draw','g');};
+  r.readAsDataURL(file);
+}
+
+function loadImg(src, showPin){
+  mapImg=new Image();
+  mapImg.onload=function(){
+    // Reset transform on new image
+    imgRotation=0; imgZoom=1; panX=0; panY=0;
+    document.getElementById('rotSlider').value=0;
+    document.getElementById('zoomSlider').value=100;
+    document.getElementById('panXSlider').value=0;
+    document.getElementById('panYSlider').value=0;
+    document.getElementById('rotVal').textContent='0°';
+    document.getElementById('zoomVal').textContent='100%';
+    document.getElementById('panXVal').textContent='0';
+    document.getElementById('panYVal').textContent='0';
+    if(showPin){
+      // Pin at centre of image (address is centred)
+      pinX=0.5; pinY=0.5;
+    } else { pinX=-1; pinY=-1; }
+    drawBg(); redraw();
+  };
+  mapImg.src=src;
+}
+
+function drawBg(){
+  mCtx.clearRect(0,0,mc.width,mc.height);
+  if(!mapImg||cleanMode){
+    mCtx.fillStyle='#ffffff'; mCtx.fillRect(0,0,mc.width,mc.height);
+    mCtx.strokeStyle='#f0f0f0'; mCtx.lineWidth=0.5;
+    for(var x=0;x<mc.width;x+=20){mCtx.beginPath();mCtx.moveTo(x,0);mCtx.lineTo(x,mc.height);mCtx.stroke();}
+    for(var y=0;y<mc.height;y+=20){mCtx.beginPath();mCtx.moveTo(0,y);mCtx.lineTo(mc.width,y);mCtx.stroke();}
+    return;
+  }
+  var cx=mc.width/2, cy=mc.height/2;
+  mCtx.save();
+  mCtx.translate(cx+panX,cy+panY);
+  mCtx.rotate(imgRotation*Math.PI/180);
+  mCtx.scale(imgZoom,imgZoom);
+  var s=Math.min(mc.width/mapImg.naturalWidth,mc.height/mapImg.naturalHeight);
+  var w=mapImg.naturalWidth*s, h=mapImg.naturalHeight*s;
+  mCtx.drawImage(mapImg,-w/2,-h/2,w,h);
+  // Address pin at centre
+  if(pinX>=0){
+    var px=0, py=0; // centre of image
+    mCtx.beginPath();
+    mCtx.moveTo(px,py-24);
+    mCtx.bezierCurveTo(px+12,py-24,px+12,py-8,px,py);
+    mCtx.bezierCurveTo(px-12,py-8,px-12,py-24,px,py-24);
+    mCtx.fillStyle='#e63329';
+    mCtx.fill();
+    mCtx.beginPath();
+    mCtx.arc(px,py-16,5,0,Math.PI*2);
+    mCtx.fillStyle='#fff';
+    mCtx.fill();
+    // Arrow pointing down
+    mCtx.beginPath();
+    mCtx.moveTo(px-6,py+2);
+    mCtx.lineTo(px+6,py+2);
+    mCtx.lineTo(px,py+10);
+    mCtx.closePath();
+    mCtx.fillStyle='#e63329';
+    mCtx.fill();
+  }
+  mCtx.restore();
+}
+
+// ── TOOLS ─────────────────────────────────────────────────────
+function setTool(t){
+  tool=t;
+  document.getElementById('tg').classList.toggle('sel',t==='gutter');
+  document.getElementById('tf').classList.toggle('sel',t==='fascia');
+  if(t==='fascia') setSt('Tap to trace fascia — long-hold to end run','g');
+  else setSt('Tap start point for gutter line','g');
+}
+
+function toggleClean(){
+  cleanMode=!cleanMode;
+  document.getElementById('bcl').textContent=cleanMode?'Sat':'Clean';
+  document.getElementById('bcl').classList.toggle('dk',cleanMode);
+  drawBg(); redraw();
+}
+
+// ── REAL-WORLD DISTANCE ───────────────────────────────────────
+function pixelsToMetres(x1,y1,x2,y2){
+  var EARTH_CIRC=40075016.686;
+  var latRad=mapLat*Math.PI/180;
+  var mpp=(EARTH_CIRC*Math.cos(latRad))/(256*Math.pow(2,mapZoom));
+  // Scale factor: ratio of original image pixels to canvas pixels
+  var scaleFactor=mapImg?(mapImg.naturalWidth/dc.width):1;
+  // Account for zoom slider
+  scaleFactor=scaleFactor/imgZoom;
+  // Account for rotation — canvas points are in rotated space
+  // Unrotate the two points back to image space before measuring
+  var rad=imgRotation*Math.PI/180;
+  var cx=dc.width/2+panX, cy=dc.height/2+panY;
+  function unrotate(px,py){
+    var dx=px-cx, dy=py-cy;
+    return {
+      x: dx*Math.cos(-rad)-dy*Math.sin(-rad)+cx,
+      y: dx*Math.sin(-rad)+dy*Math.cos(-rad)+cy
+    };
+  }
+  var p1=unrotate(x1,y1);
+  var p2=unrotate(x2,y2);
+  return Math.round(Math.hypot(p2.x-p1.x,p2.y-p1.y)*scaleFactor*mpp*10)/10;
+}
+
+// ── LONG HOLD + TAP ───────────────────────────────────────────
+var holdTimer=null;
+var holdX=0, holdY=0;
+var holdStart=0;
+var HOLD_MS=500;
+var isHolding=false;
+var blockTap=false;
+
+function startHold(x,y){
+  holdX=x; holdY=y; isHolding=false;
+  holdStart=Date.now();
+  hCtx.clearRect(0,0,hc.width,hc.height);
+  holdTimer=setTimeout(function(){
+    isHolding=true;
+    hCtx.clearRect(0,0,hc.width,hc.height);
+    onLongHold(holdX,holdY);
+  },HOLD_MS);
+  // Draw growing ring
+  var startTime=Date.now();
+  function drawRing(){
+    if(!holdTimer) return;
+    var elapsed=Date.now()-startTime;
+    var pct=Math.min(elapsed/HOLD_MS,1);
+    hCtx.clearRect(0,0,hc.width,hc.height);
+    hCtx.beginPath();
+    hCtx.arc(holdX,holdY,18,-.5*Math.PI,(-0.5+2*pct)*Math.PI);
+    hCtx.strokeStyle='rgba(255,255,255,0.8)'; hCtx.lineWidth=3; hCtx.stroke();
+    if(pct<1) requestAnimationFrame(drawRing);
+  }
+  requestAnimationFrame(drawRing);
+}
+
+function cancelHold(){
+  clearTimeout(holdTimer); holdTimer=null;
+  hCtx.clearRect(0,0,hc.width,hc.height);
+}
+
+function onLongHold(x,y){
+  hCtx.clearRect(0,0,hc.width,hc.height);
+  // Check if long-holding on a fascia label box — show order overlay on canvas
+  var labelHit = hitTestLabel(x,y);
+  if(labelHit){
+    // Find centre of the hit label for positioning
+    var lx=labelHit.x+labelHit.w/2;
+    var ly=labelHit.y+labelHit.h/2;
+    showOrderOverlay(labelHit.runIdx, labelHit.segIdx, lx, ly);
+    return;
+  }
+  if(tool==='fascia'){
+    endFasciaRun();
+  } else {
+    endGutterRun();
+  }
+}
+
+dc.addEventListener('touchstart',function(e){
+  e.preventDefault();
+  if(pp.classList.contains('on')) return;
+  var t=e.touches[0];
+  var rect=dc.getBoundingClientRect();
+  startHold(t.clientX-rect.left,t.clientY-rect.top);
+},{passive:false});
+
+dc.addEventListener('touchend',function(e){
+  e.preventDefault();
+  var wasHolding=isHolding;
+  cancelHold();
+  if(wasHolding){
+    // Block next tap for 400ms to prevent accidental point after long-hold
+    isHolding=false;
+    blockTap=true;
+    setTimeout(function(){blockTap=false;},400);
+    return;
+  }
+  if(blockTap) return;
+  if(pp.classList.contains('on')) return;
+  var t=e.changedTouches[0];
+  var rect=dc.getBoundingClientRect();
+  onTap(t.clientX-rect.left,t.clientY-rect.top);
+},{passive:false});
+
+dc.addEventListener('touchmove',function(e){
+  e.preventDefault();
+  // Only cancel hold if finger moved significantly
+  var t=e.touches[0];
+  var rect=dc.getBoundingClientRect();
+  var dx=t.clientX-rect.left-holdX;
+  var dy=t.clientY-rect.top-holdY;
+  if(Math.hypot(dx,dy)>12) cancelHold();
+},{passive:false});
+
+dc.addEventListener('mousedown',function(e){
+  if(pp.classList.contains('on')) return;
+  var rect=dc.getBoundingClientRect();
+  startHold(e.clientX-rect.left,e.clientY-rect.top);
+});
+dc.addEventListener('mouseup',function(e){
+  var wasHolding=isHolding;
+  cancelHold();
+  if(wasHolding){
+    blockTap=true;
+    setTimeout(function(){blockTap=false;},400);
+    return;
+  }
+  if(blockTap) return;
+  if(pp.classList.contains('on')) return;
+  var rect=dc.getBoundingClientRect();
+  onTap(e.clientX-rect.left,e.clientY-rect.top);
+});
+dc.addEventListener('mousemove',function(e){
+  if(holdTimer){
+    var rect=dc.getBoundingClientRect();
+    var dx=e.clientX-rect.left-holdX;
+    var dy=e.clientY-rect.top-holdY;
+    if(Math.hypot(dx,dy)>12) cancelHold();
+  }
+});
+
+function onTap(x,y){
+  // Close order overlay if open
+  if(ooOverlay&&ooOverlay.style.display==='block'){ooClose();return;}
+  if(tool==='fascia'){
+    // Check if tapping near existing fascia segment to edit
+    if(!activeFascia){
+      var hit=hitTestFasciaSeg(x,y);
+      if(hit){showFasciaSegPopup(hit.runIdx,hit.segIdx);return;}
+    }
+    addFasciaPoint(x,y);
+  } else {
+    // Gutter — continuous trace, no popup
+    if(!activeGutter){
+      gutterCount++;
+      activeGutter={id:'G'+gutterCount, points:[{x:x,y:y}]};
+      setSt('G started — tap to continue, long-hold to end run','g');
+    } else {
+      activeGutter.points.push({x:x,y:y});
+      setSt(activeGutter.points.length+' pts — long-hold to end run','g');
+    }
+    redraw();
+  }
+}
+
+// ── FASCIA ────────────────────────────────────────────────────
+function addFasciaPoint(x,y){
+  if(!activeFascia){
+    fasciaCount++;
+    activeFascia={id:'F'+fasciaCount,points:[{x:x,y:y}]};
+    setSt('F started — tap to continue, long-hold to end','g');
+  } else {
+    activeFascia.points.push({x:x,y:y});
+    setSt(activeFascia.points.length+' pts — long-hold to end run','g');
+  }
+  redraw();
+}
+
+function endFasciaRun(){
+  if(!activeFascia||activeFascia.points.length<2){
+    activeFascia=null;
+    setSt('Need 2+ points — tap to start fascia run','r');
+    redraw(); return;
+  }
+  var totalM=0;
+  for(var i=0;i<activeFascia.points.length-1;i++){
+    var a=activeFascia.points[i],b=activeFascia.points[i+1];
+    totalM+=pixelsToMetres(a.x,a.y,b.x,b.y);
+  }
+  totalM=Math.round(totalM*10)/10;
+  // Pre-calc segment actuals
+  var segActuals=[];
+  for(var i=0;i<activeFascia.points.length-1;i++){
+    var a=activeFascia.points[i],b=activeFascia.points[i+1];
+    segActuals.push(Math.round(pixelsToMetres(a.x,a.y,b.x,b.y)*10)/10);
+  }
+  var run={id:activeFascia.id,type:'fascia',points:activeFascia.points,
+    actual:totalM,segActuals:segActuals,segOrders:[],
+    orderRaw:'',orderParsed:null,orderTotal:null};
+  fasciaRuns.push(run);
+  activeFascia=null;
+  pendingPopupType='fascia';
+  pendingFasciaIdx=fasciaRuns.length-1;
+  document.getElementById('pp-title').textContent='F — fascia run (total '+totalM.toFixed(1)+'m)';
+  ppActual.value=totalM.toFixed(1);
+  ppOrder.value='';
+  pp.classList.add('on');
+  redraw();
+  setTimeout(function(){ppOrder.focus();},80);
+  setSt('Run saved — enter order or tap to start new run','g');
+}
+
+function endGutterRun(){
+  if(!activeGutter||activeGutter.points.length<2){
+    activeGutter=null;
+    setSt('Need 2+ points — tap to start gutter run','r');
+    redraw(); return;
+  }
+  // Pre-calc segment actuals
+  var segActuals=[];
+  var total=0;
+  for(var i=0;i<activeGutter.points.length-1;i++){
+    var a=activeGutter.points[i],b=activeGutter.points[i+1];
+    var m=Math.round(pixelsToMetres(a.x,a.y,b.x,b.y)*10)/10;
+    segActuals.push(m);
+    total+=m;
+  }
+  gutters.push({id:activeGutter.id,points:activeGutter.points,segActuals:segActuals,total:Math.round(total*10)/10});
+  activeGutter=null;
+  updateTotals(); redraw();
+  setSt('Run saved — tap to start new gutter run','g');
+}
+
+// Store label hit areas for long-hold detection
+var labelHitAreas = []; // [{runIdx, segIdx, x, y, w, h}]
+
+function hitTestLabel(x,y){
+  var PAD=16; // extra tap area around each label box for fat fingers
+  for(var i=0;i<labelHitAreas.length;i++){
+    var a=labelHitAreas[i];
+    if(x>=a.x-PAD&&x<=a.x+a.w+PAD&&y>=a.y-PAD&&y<=a.y+a.h+PAD) return a;
+  }
+  return null;
+}
+
+function hitTestFasciaSeg(x,y){
+  for(var r=fasciaRuns.length-1;r>=0;r--){
+    var pts=fasciaRuns[r].points;
+    for(var i=0;i<pts.length-1;i++){
+      var a=pts[i],b=pts[i+1];
+      var dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
+      var t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(len*len)));
+      if(Math.hypot(x-(a.x+t*dx),y-(a.y+t*dy))<22) return {runIdx:r,segIdx:i};
+    }
+  }
+  return null;
+}
+
+function showFasciaSegPopup(runIdx,segIdx){
+  var run=fasciaRuns[runIdx];
+  if(!run.segOrders) run.segOrders=[];
+  // Ensure segOrders array is long enough
+  while(run.segOrders.length < run.points.length-1) run.segOrders.push('');
+  var segM=run.segActuals&&run.segActuals[segIdx]!==undefined?run.segActuals[segIdx]:
+    pixelsToMetres(run.points[segIdx].x,run.points[segIdx].y,run.points[segIdx+1].x,run.points[segIdx+1].y);
+  pendingPopupType='fasciaseg';
+  pendingFasciaIdx=runIdx;
+  pendingSegIdx=segIdx;
+  document.getElementById('pp-title').textContent='F seg '+(segIdx+1)+' — '+segM.toFixed(1)+'m';
+  ppActual.value=segM.toFixed(1);
+  ppOrder.value=run.segOrders[segIdx]||'';
+  document.getElementById('pp-hint').textContent='e.g. 1@5.5';
+  pp.classList.add('on');
+  setTimeout(function(){ppOrder.focus();},80);
+}
+
+// Gutter has no popup — measurements are auto
+
+// ── POPUP ACTIONS ─────────────────────────────────────────────
+function ppConfirm(){
+  var actual=parseFloat(ppActual.value);
+  var orderTxt=ppOrder.value.trim();
+  var parsed=parseOrder(orderTxt);
+  if(pendingPopupType==='fascia'&&pendingFasciaIdx>=0){
+    var run=fasciaRuns[pendingFasciaIdx];
+    run.actual=!isNaN(actual)&&actual>0?actual:run.actual;
+    run.orderRaw=orderTxt; run.orderParsed=parsed; run.orderTotal=parsed?parsed.total:null;
+    pendingFasciaIdx=-1;
+  } else if(pendingPopupType==='fasciaseg'&&pendingFasciaIdx>=0){
+    var run=fasciaRuns[pendingFasciaIdx];
+    if(!run.segActuals) run.segActuals=[];
+    if(!run.segOrders) run.segOrders=[];
+  // Ensure segOrders array is long enough
+  while(run.segOrders.length < run.points.length-1) run.segOrders.push('');
+    if(!isNaN(actual)) run.segActuals[pendingSegIdx]=actual;
+    run.segOrders[pendingSegIdx]=orderTxt;
+    // Force segActuals array to exist
+    if(!run.segActuals) run.segActuals=[];
+    // Recalc run order totals from all segs
+    var n48=0,n55=0,n70=0,tot=0;
+    for(var i=0;i<run.segOrders.length;i++){
+      var p2=parseOrder(run.segOrders[i]||'');
+      if(p2){n48+=p2.n48;n55+=p2.n55;n70+=p2.n70;tot+=p2.total;}
+    }
+    run.orderParsed={n48:n48,n55:n55,n70:n70,total:tot};
+    run.orderTotal=tot;
+    pendingFasciaIdx=-1; pendingSegIdx=-1;
+  }
+  pp.classList.remove('on');
+  updateTotals(); redraw();
+  setSt('Saved — tap to draw next','g');
+}
+
+function ppSkip(){
+
+  pp.classList.remove('on');
+  updateTotals(); redraw();
+  setSt('Saved — tap to draw next','g');
+}
+
+function ppCancel(){
+  pendingGutter=null;
+  if(pendingPopupType==='gutter') gutterCount=Math.max(0,gutterCount-1);
+  if(pendingPopupType==='fascia'&&pendingFasciaIdx>=0){
+    fasciaRuns.splice(pendingFasciaIdx,1);
+    fasciaCount=Math.max(0,fasciaCount-1);
+  }
+  pendingFasciaIdx=-1; pendingSegIdx=-1;
+  pp.classList.remove('on');
+  redraw(); setSt('Cancelled','');
+}
+
+// ── CANVAS ORDER OVERLAY ──────────────────────────────────────
+var ooRunIdx=-1, ooSegIdx=-1;
+var ooOverlay=null;
+
+function initOrderOverlay(){
+  ooOverlay=document.getElementById('orderOverlay');
+  document.getElementById('oo-ok').onclick=ooSave;
+  document.getElementById('oo-cancel').onclick=ooClose;
+  document.getElementById('oo-inp').addEventListener('keydown',function(e){
+    if(e.key==='Enter') ooSave();
+    if(e.key==='Escape') ooClose();
+  });
+}
+
+function showOrderOverlay(runIdx,segIdx,labelX,labelY){
+  ooRunIdx=runIdx; ooSegIdx=segIdx;
+  var run=fasciaRuns[runIdx];
+  if(!run.segOrders) run.segOrders=[];
+  while(run.segOrders.length<run.points.length-1) run.segOrders.push('');
+  var segM=run.segActuals&&run.segActuals[segIdx]!==undefined?run.segActuals[segIdx]:0;
+  document.getElementById('oo-title').textContent='F seg '+(segIdx+1)+' — '+segM.toFixed(1)+'m';
+  document.getElementById('oo-inp').value=run.segOrders[segIdx]||'';
+  // Position overlay near the label, keep within canvas
+  var W=ca.clientWidth, H=ca.clientHeight;
+  var ow=200, oh=110;
+  var left=labelX+10, top=labelY-oh/2;
+  if(left+ow>W) left=labelX-ow-10;
+  if(top<5) top=5;
+  if(top+oh>H) top=H-oh-5;
+  if(left<5) left=5;
+  ooOverlay.style.left=left+'px';
+  ooOverlay.style.top=top+'px';
+  ooOverlay.style.display='block';
+  setTimeout(function(){document.getElementById('oo-inp').focus();document.getElementById('oo-inp').select();},80);
+}
+
+function ooSave(){
+  if(ooRunIdx<0) return;
+  var run=fasciaRuns[ooRunIdx];
+  if(!run.segOrders) run.segOrders=[];
+  while(run.segOrders.length<run.points.length-1) run.segOrders.push('');
+  var txt=document.getElementById('oo-inp').value.trim();
+  run.segOrders[ooSegIdx]=txt;
+  // Recalc totals
+  var n48=0,n55=0,n70=0,tot=0;
+  for(var i=0;i<run.segOrders.length;i++){
+    var p2=parseOrder(run.segOrders[i]||'');
+    if(p2){n48+=p2.n48;n55+=p2.n55;n70+=p2.n70;tot+=p2.total;}
+  }
+  run.orderParsed={n48:n48,n55:n55,n70:n70,total:tot};
+  run.orderTotal=tot;
+  ooClose();
+  updateTotals(); redraw();
+  setSt('Order saved','g');
+}
+
+function ooClose(){
+  if(ooOverlay) ooOverlay.style.display='none';
+  ooRunIdx=-1; ooSegIdx=-1;
+}
+
+// ── ORDER PARSER ──────────────────────────────────────────────
+function parseOrder(txt){
+  if(!txt||!txt.trim()) return null;
+  var result={n48:0,n55:0,n70:0,total:0,raw:txt.trim()};
+  var parts=txt.split('+');
+  for(var i=0;i<parts.length;i++){
+    var m=parts[i].trim().match(/^(\d+)@(\d+\.?\d*)$/);
+    if(m){
+      var qty=parseInt(m[1]),len=parseFloat(m[2]);
+      result.total+=qty*len;
+      if(Math.abs(len-4.8)<0.05) result.n48+=qty;
+      else if(Math.abs(len-5.5)<0.05) result.n55+=qty;
+      else if(Math.abs(len-7.0)<0.05) result.n70+=qty;
+    }
+  }
+  return result;
+}
+
+// ── UNDO / CLEAR ──────────────────────────────────────────────
+function undoLast(){
+  pp.classList.remove('on'); pendingGutter=null; gutterFirst=null;
+  cancelHold();
+  if(activeGutter&&activeGutter.points.length>0){
+    activeGutter.points.pop();
+    if(activeGutter.points.length===0) activeGutter=null;
+  } else if(activeFascia&&activeFascia.points.length>0){
+    activeFascia.points.pop();
+    if(activeFascia.points.length===0) activeFascia=null;
+  } else if(fasciaRuns.length>0){ fasciaRuns.pop(); fasciaCount=Math.max(0,fasciaCount-1); }
+  else if(gutters.length>0){ gutters.pop(); gutterCount=Math.max(0,gutterCount-1); }
+  updateTotals(); redraw(); setSt('Undone','');
+}
+
+function clearAll(){
+  gutters=[]; fasciaRuns=[];
+  activeGutter=null; activeFascia=null;
+  pendingGutter=null; gutterFirst=null;
+  gutterCount=0; fasciaCount=0;
+  pp.classList.remove('on'); cancelHold();
+  updateTotals(); redraw(); setSt('Cleared — tap to draw','');
+}
+
+// ── DRAW ──────────────────────────────────────────────────────
+function redraw(){
+  dCtx.clearRect(0,0,dc.width,dc.height);
+  labelBoxes=[];
+  var newHitAreas=[];
+  for(var i=0;i<fasciaRuns.length;i++) drawFasciaRun(fasciaRuns[i],newHitAreas);
+  if(activeFascia&&activeFascia.points.length>0) drawFasciaInProgress(activeFascia);
+  for(var i=0;i<gutters.length;i++) drawGutterRun(gutters[i],false);
+  if(activeGutter&&activeGutter.points.length>0) drawGutterRun(activeGutter,true);
+  // Update hit areas after full draw
+  labelHitAreas=newHitAreas;
+}
+
+var FCOL='#1a4fd6';
+var GCOL='#cc2200';
+
+function drawFasciaRun(run,hitAreas){
+  if(!run.points||run.points.length<2) return;
+  dCtx.save();
+  // White halo
+  dCtx.strokeStyle='rgba(255,255,255,0.7)'; dCtx.lineWidth=8;
+  dCtx.lineJoin='round'; dCtx.lineCap='round';
+  dCtx.beginPath(); dCtx.moveTo(run.points[0].x,run.points[0].y);
+  for(var i=1;i<run.points.length;i++) dCtx.lineTo(run.points[i].x,run.points[i].y);
+  dCtx.stroke();
+  // Bright yellow
+  dCtx.strokeStyle=FCOL; dCtx.lineWidth=4;
+  dCtx.beginPath(); dCtx.moveTo(run.points[0].x,run.points[0].y);
+  for(var i=1;i<run.points.length;i++) dCtx.lineTo(run.points[i].x,run.points[i].y);
+  dCtx.stroke();
+  // Corner dots
+  for(var i=0;i<run.points.length;i++){
+    dCtx.beginPath(); dCtx.arc(run.points[i].x,run.points[i].y,5,0,Math.PI*2);
+    dCtx.fillStyle='#fff'; dCtx.fill();
+    dCtx.strokeStyle=FCOL; dCtx.lineWidth=2.5; dCtx.stroke();
+  }
+  // Per-segment labels — pushed well away from line
+  if(!run.segActuals){
+    run.segActuals=[];
+    for(var i=0;i<run.points.length-1;i++){
+      run.segActuals[i]=Math.round(pixelsToMetres(run.points[i].x,run.points[i].y,run.points[i+1].x,run.points[i+1].y)*10)/10;
+    }
+  }
+  if(!run.segOrders) run.segOrders=[];
+  // Ensure segOrders array is long enough
+  while(run.segOrders.length < run.points.length-1) run.segOrders.push('');
+  for(var i=0;i<run.points.length-1;i++){
+    var a=run.points[i],b=run.points[i+1];
+    var mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+    var segM=run.segActuals[i]!==undefined?run.segActuals[i]:0;
+    var segOrd=run.segOrders[i]||'';
+    var label='F '+segM.toFixed(1)+'m';
+    var _lpos=drawSmartLabel(mx,my,'F '+segM.toFixed(1)+'m',FCOL,segOrd,50,a.x,a.y,b.x,b.y);
+    if(_lpos&&hitAreas) hitAreas.push({runIdx:fasciaRuns.indexOf(run),segIdx:i,x:_lpos.x,y:_lpos.y,w:_lpos.w,h:_lpos.h});
+  }
+  dCtx.restore();
+}
+
+function drawFasciaInProgress(run){
+  if(!run.points||run.points.length<1) return;
+  dCtx.save();
+  dCtx.strokeStyle='rgba(255,255,255,0.45)'; dCtx.lineWidth=7;
+  dCtx.lineJoin='round'; dCtx.lineCap='round';
+  dCtx.beginPath(); dCtx.moveTo(run.points[0].x,run.points[0].y);
+  for(var i=1;i<run.points.length;i++) dCtx.lineTo(run.points[i].x,run.points[i].y);
+  dCtx.stroke();
+  dCtx.strokeStyle=FCOL; dCtx.lineWidth=4;
+  dCtx.setLineDash([7,5]); dCtx.globalAlpha=0.8;
+  dCtx.beginPath(); dCtx.moveTo(run.points[0].x,run.points[0].y);
+  for(var i=1;i<run.points.length;i++) dCtx.lineTo(run.points[i].x,run.points[i].y);
+  dCtx.stroke(); dCtx.setLineDash([]);
+  dCtx.beginPath(); dCtx.arc(run.points[0].x,run.points[0].y,6,0,Math.PI*2);
+  dCtx.fillStyle=FCOL; dCtx.globalAlpha=1; dCtx.fill();
+  dCtx.restore();
+}
+
+function drawGutterRun(run,isPending){
+  if(!run.points||run.points.length<1) return;
+  dCtx.save();
+  // White halo
+  dCtx.strokeStyle='rgba(255,255,255,0.6)'; dCtx.lineWidth=8;
+  dCtx.lineJoin='round'; dCtx.lineCap='round';
+  dCtx.beginPath(); dCtx.moveTo(run.points[0].x,run.points[0].y);
+  for(var i=1;i<run.points.length;i++) dCtx.lineTo(run.points[i].x,run.points[i].y);
+  dCtx.stroke();
+  // Solid red
+  dCtx.strokeStyle=GCOL; dCtx.lineWidth=4;
+  dCtx.setLineDash(isPending?[7,5]:[]);
+  dCtx.globalAlpha=isPending?0.7:1;
+  dCtx.beginPath(); dCtx.moveTo(run.points[0].x,run.points[0].y);
+  for(var i=1;i<run.points.length;i++) dCtx.lineTo(run.points[i].x,run.points[i].y);
+  dCtx.stroke();
+  dCtx.setLineDash([]);
+  // Corner dots
+  for(var i=0;i<run.points.length;i++){
+    dCtx.beginPath(); dCtx.arc(run.points[i].x,run.points[i].y,5,0,Math.PI*2);
+    dCtx.fillStyle='#fff'; dCtx.globalAlpha=1; dCtx.fill();
+    dCtx.strokeStyle=GCOL; dCtx.lineWidth=2; dCtx.stroke();
+  }
+  // Gutter labels hidden — total shown in side panel only
+  dCtx.restore();
+}
+
+// ── SMART LABEL — pushed far from line with leader ────────────
+function drawSmartLabel(mx,my,label,col,orderRaw,pushDist,ax,ay,bx,by){
+  // ax,ay,bx,by = the two endpoints of the segment (for perpendicular push)
+  dCtx.save();
+  dCtx.font='600 12px IBM Plex Mono,monospace';
+  var tw=dCtx.measureText(label).width;
+  var bw=tw+12, bh=18;
+  var _returnBox=null;
+  // Get perpendicular direction to the line segment
+  var ldx = bx-ax, ldy = by-ay, llen = Math.hypot(ldx,ldy)||1;
+  // Two perpendicular options (left and right of line)
+  var px = -ldy/llen, py = ldx/llen; // perpendicular unit vector
+  var dist=pushDist||40;
+  // Try both sides, pick the one further from other labels
+  var lx1=mx+px*dist, ly1=my+py*dist;
+  var lx2=mx-px*dist, ly2=my-py*dist;
+  // Count overlaps for each side
+  function countOverlap(lx,ly){
+    var box={x:lx-bw/2,y:ly-bh/2,w:bw,h:bh};
+    var n=0;
+    for(var bi=0;bi<labelBoxes.length;bi++){
+      var b=labelBoxes[bi];
+      if(box.x<b.x+b.w&&box.x+box.w>b.x&&box.y<b.y+b.h&&box.y+box.h>b.y) n++;
+    }
+    return n;
+  }
+  var lx = countOverlap(lx1,ly1) <= countOverlap(lx2,ly2) ? lx1 : lx2;
+  var ly = (lx===lx1) ? ly1 : ly2;
+  var perpX = (lx===lx1) ? px : -px;
+  var perpY = (lx===lx1) ? py : -py;
+  // Nudge further if still overlapping
+  var box={x:lx-bw/2,y:ly-bh/2,w:bw,h:bh};
+  var attempts=0;
+  while(attempts<10){
+    var overlap=false;
+    for(var bi=0;bi<labelBoxes.length;bi++){
+      var b=labelBoxes[bi];
+      if(box.x<b.x+b.w&&box.x+box.w>b.x&&box.y<b.y+b.h&&box.y+box.h>b.y){overlap=true;break;}
+    }
+    if(!overlap) break;
+    dist+=18; lx=mx+perpX*dist; ly=my+perpY*dist;
+    box={x:lx-bw/2,y:ly-bh/2,w:bw,h:bh};
+    attempts++;
+  }
+  // Keep label within canvas bounds
+  lx=Math.max(bw/2+4,Math.min(dc.width-bw/2-4,lx));
+  ly=Math.max(bh/2+4,Math.min(dc.height-bh/2-4,ly));
+  // Recalculate box with final clamped position
+  box={x:lx-bw/2,y:ly-bh/2,w:bw,h:bh};
+  labelBoxes.push(box);
+  _returnBox={x:box.x,y:box.y,w:box.w,h:box.h};
+  // Leader line
+  dCtx.strokeStyle=col; dCtx.lineWidth=1.2;
+  dCtx.setLineDash([4,3]);
+  dCtx.beginPath(); dCtx.moveTo(mx,my); dCtx.lineTo(lx,ly); dCtx.stroke();
+  dCtx.setLineDash([]);
+  // Label box — white fill with coloured border
+  dCtx.fillStyle='rgba(255,255,255,0.97)';
+  dCtx.beginPath(); dCtx.roundRect(lx-bw/2,ly-bh/2,bw,bh,4); dCtx.fill();
+  dCtx.strokeStyle=col; dCtx.lineWidth=1.5;
+  dCtx.strokeRect(lx-bw/2,ly-bh/2,bw,bh);
+  dCtx.fillStyle=col; dCtx.textAlign='center'; dCtx.textBaseline='middle';
+  dCtx.fillText(label,lx,ly+1);
+  // Order below — same size as actual box, green border
+  if(orderRaw){
+    dCtx.font='600 12px IBM Plex Mono,monospace';
+    var ow=dCtx.measureText(orderRaw).width;
+    var obw=ow+12, obh=18;
+    var oly=ly+bh/2+10;
+    // leader from main label to order box
+    dCtx.strokeStyle=col; dCtx.lineWidth=0.8;
+    dCtx.setLineDash([2,2]);
+    dCtx.beginPath(); dCtx.moveTo(lx,ly+bh/2); dCtx.lineTo(lx,oly-obh/2); dCtx.stroke();
+    dCtx.setLineDash([]);
+    dCtx.fillStyle='rgba(240,247,240,0.97)';
+    dCtx.beginPath(); dCtx.roundRect(lx-obw/2,oly-obh/2,obw,obh,4); dCtx.fill();
+    dCtx.strokeStyle='#046c4e'; dCtx.lineWidth=1.5;
+    dCtx.strokeRect(lx-obw/2,oly-obh/2,obw,obh);
+    dCtx.fillStyle='#046c4e'; dCtx.fillText(orderRaw,lx,oly+1);
+    labelBoxes.push({x:lx-obw/2,y:oly-obh/2,w:obw,h:obh});
+  } else {
+    // No order yet — show small tap hint
+    dCtx.font='400 8px IBM Plex Mono,monospace';
+    dCtx.fillStyle='rgba(150,150,150,0.7)';
+    dCtx.fillText('hold to order',lx,ly+bh/2+8);
+  }
+  dCtx.restore();
+  return _returnBox;
+}
+
+// ── TOTALS ────────────────────────────────────────────────────
+function updateTotals(){
+  var ga=0,gac=0,fa=0,fac=0;
+  var n48=0,n55=0,n70=0,ordTotal=0;
+  gutters.forEach(function(g){
+    if(g.total){ga+=g.total;gac++;}
+  });
+  fasciaRuns.forEach(function(f){
+    if(f.actual){fa+=f.actual;fac++;}
+    if(f.orderParsed){n48+=f.orderParsed.n48;n55+=f.orderParsed.n55;n70+=f.orderParsed.n70;ordTotal+=f.orderParsed.total;}
+  });
+  document.getElementById('tally-48').textContent=n48?'4.8m:  '+n48+' length'+(n48!==1?'s':''):'4.8m:  —';
+  document.getElementById('tally-55').textContent=n55?'5.5m:  '+n55+' length'+(n55!==1?'s':''):'5.5m:  —';
+  document.getElementById('tally-70').textContent=n70?'7.0m:  '+n70+' length'+(n70!==1?'s':''):'7.0m:  —';
+  document.getElementById('g-act').textContent=gac?ga.toFixed(1)+' m':'— m';
+  document.getElementById('f-act').textContent=fac?fa.toFixed(1)+' m':'— m';
+  // Fascia order total from all seg orders
+  var ford=0;
+  fasciaRuns.forEach(function(f){if(f.orderParsed&&f.orderParsed.total)ford+=f.orderParsed.total;});
+  document.getElementById('f-ord').textContent=ford?ford.toFixed(1)+' m':'— m';
+}
+
+// ── PHOTOS ────────────────────────────────────────────────────
+function addPhotos(input){
+  var grid=document.getElementById('pgrid');
+  Array.from(input.files).forEach(function(file){
+    var r=new FileReader();
+    r.onload=function(e){
+      var d=document.createElement('div');
+      d.style.cssText='aspect-ratio:1;border-radius:6px;overflow:hidden;border:1px solid var(--border)';
+      d.innerHTML='<img src="'+e.target.result+'" style="width:100%;height:100%;object-fit:cover">';
+      grid.appendChild(d);
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+// ── EXPORT SKETCH ─────────────────────────────────────────────
+function exportSketch(){
+  var exp=document.createElement('canvas');
+  exp.width=dc.width; exp.height=dc.height;
+  var eCtx=exp.getContext('2d');
+  eCtx.drawImage(mc,0,0); eCtx.drawImage(dc,0,0);
+  eCtx.fillStyle='rgba(255,255,255,0.95)';
+  eCtx.fillRect(8,exp.height-52,155,44);
+  eCtx.strokeStyle='#ddd'; eCtx.lineWidth=0.5;
+  eCtx.strokeRect(8,exp.height-52,155,44);
+  eCtx.font='600 10px IBM Plex Mono,monospace';
+  eCtx.textAlign='left'; eCtx.textBaseline='middle';
+  eCtx.fillStyle=GCOL; eCtx.fillRect(16,exp.height-40,16,3);
+  eCtx.fillText('Gutter (G)',38,exp.height-38);
+  eCtx.fillStyle=FCOL; eCtx.fillRect(16,exp.height-22,16,3);
+  eCtx.fillText('Fascia (F)',38,exp.height-20);
+  var a=document.createElement('a');
+  a.href=exp.toDataURL('image/png');
+  a.download='roof_'+(document.getElementById('lname').value||'plan')+'.png';
+  a.click();
+}
+
+// ── EXPORT JOB ────────────────────────────────────────────────
+function exportJob(){
+  var g=function(id){var el=document.getElementById(id);return el?el.value:'—';};
+  var gLines=gutters.map(function(r,i){
+    var segs=r.segActuals?r.segActuals.map(function(m,si){return '\n    seg '+(si+1)+': '+m.toFixed(1)+'m';}).join(''):'';
+    return '  '+r.id+': total='+(r.total?r.total.toFixed(1)+'m':'?')+segs;
+  });
+  var fLines=fasciaRuns.map(function(r,ri){
+    var segs='';
+    if(r.segActuals) segs=r.segActuals.map(function(m,si){
+      return '\n    seg '+(si+1)+': '+m.toFixed(1)+'m'+(r.segOrders&&r.segOrders[si]?' → '+r.segOrders[si]:'');
+    }).join('');
+    return '  '+r.id+': total='+(r.actual?r.actual.toFixed(1)+'m':'?')+segs;
+  });
+  var ga=0,fa=0,n48=0,n55=0,n70=0;
+  gutters.forEach(function(r){if(r.total)ga+=r.total;});
+  fasciaRuns.forEach(function(r){if(r.actual)fa+=r.actual;if(r.orderParsed){n48+=r.orderParsed.n48;n55+=r.orderParsed.n55;n70+=r.orderParsed.n70;}});
+  var colour=document.getElementById('gutcolour')?document.getElementById('gutcolour').value:'—';
+  var downpipes=document.getElementById('downpipes')?document.getElementById('downpipes').value:'—';
+  var text='ONSITE JOB SHEET\n'+Array(33).join('\u2500')
+    +'\nCustomer: '+g('fname')+' '+g('lname')
+    +'\nPhone: '+g('phone')+'\nEmail: '+g('email')
+    +'\nAddress: '+g('address')+'\nJob: '+g('jobtype')
+    +'\nDate: '+g('jobdate')+'\nNotes: '+g('jobnotes')+'\nColour: '+(colour||'—')+'\nDownpipes: '+(downpipes||'—')
+    +'\n\nGUTTER LINES\n'+Array(33).join('\u2500')
+    +'\n'+(gLines.join('\n')||'  None')
+    +'\nGutter actual: '+(ga?ga.toFixed(1)+' m':'—')
+    +'\n\nFASCIA RUNS\n'+Array(33).join('\u2500')
+    +'\n'+(fLines.join('\n')||'  None')
+    +'\nFascia actual: '+(fa?fa.toFixed(1)+' m':'—')
+    +'\n\nORDER TALLY\n'+Array(33).join('\u2500')
+    +'\n4.8m: '+(n48||0)+' lengths'
+    +'\n5.5m: '+(n55||0)+' lengths'
+    +'\n7.0m: '+(n70||0)+' lengths';
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));
+  a.download='job_'+(g('lname')||'job').replace(/\s/g,'_')+'.txt';
+  a.click();
+}
+
+function shareJob(){
+  var g=function(id){var el=document.getElementById(id);return el?el.value:'';};
+  var text='Job: '+g('fname')+' '+g('lname')+'\nAddress: '+g('address')+'\nJob: '+g('jobtype')+'\nDate: '+g('jobdate');
+  if(navigator.share){navigator.share({title:'Onsite Job',text:text});}
+  else{navigator.clipboard.writeText(text).then(function(){setSt('Copied','g');});}
+}
+
+updateTotals();
+initOrderOverlay();
+
+// ── ADDRESS AUTOCOMPLETE (Nominatim — free, no key needed) ────
+var acTimer = null;
+var acResults = [];
+var acIndex = -1;
+
+function onAddressInput(val){
+  document.getElementById('ai').value = val;
+  clearTimeout(addrFetchTimer);
+  clearTimeout(acTimer);
+  acIndex = -1;
+  if(val.trim().length < 4){ closeAc(); return; }
+  acTimer = setTimeout(function(){ fetchAcSuggestions(val); }, 350);
+  // Auto-fetch satellite after 2s pause
+  addrFetchTimer = setTimeout(function(){
+    if(gmapKey && val.trim().length > 8) fetchMapBackground(val.trim());
+  }, 2000);
+}
+
+async function fetchAcSuggestions(val){
+  try {
+    var url = 'https://nominatim.openstreetmap.org/search?format=json&countrycodes=nz&addressdetails=1&limit=5&q=' + encodeURIComponent(val);
+    var r = await fetch(url, {headers:{'Accept-Language':'en'}});
+    var data = await r.json();
+    acResults = data;
+    renderAc(data);
+  } catch(e){ closeAc(); }
+}
+
+function renderAc(results){
+  var list = document.getElementById('acList');
+  if(!results || results.length === 0){ closeAc(); return; }
+  list.innerHTML = '';
+  results.forEach(function(r, i){
+    var parts = r.display_name.split(',');
+    var main = parts.slice(0,2).join(',').trim();
+    var sub = parts.slice(2).join(',').trim();
+    var item = document.createElement('div');
+    item.className = 'ac-item';
+    item.innerHTML = '<div class="ac-item-main">'+main+'</div><div class="ac-item-sub">'+sub+'</div>';
+    item.onclick = function(){ selectAc(i); };
+    list.appendChild(item);
+  });
+  list.classList.add('open');
+}
+
+function selectAc(i){
+  var r = acResults[i];
+  if(!r) return;
+  var addr = r.display_name;
+  // Use shorter NZ-style address
+  var parts = r.display_name.split(',');
+  addr = parts.slice(0,4).join(',').trim();
+  document.getElementById('address').value = addr;
+  document.getElementById('ai').value = addr;
+  mapLat = parseFloat(r.lat);
+  closeAc();
+  clearTimeout(addrFetchTimer);
+  if(gmapKey) fetchMapBackground(addr);
+}
+
+function acKeydown(e){
+  var list = document.getElementById('acList');
+  var items = list.querySelectorAll('.ac-item');
+  if(e.key === 'ArrowDown'){ e.preventDefault(); acIndex=Math.min(acIndex+1,items.length-1); highlightAc(items); }
+  else if(e.key === 'ArrowUp'){ e.preventDefault(); acIndex=Math.max(acIndex-1,0); highlightAc(items); }
+  else if(e.key === 'Enter' && acIndex >= 0){ e.preventDefault(); selectAc(acIndex); }
+  else if(e.key === 'Escape'){ closeAc(); }
+}
+
+function highlightAc(items){
+  items.forEach(function(item,i){ item.classList.toggle('active', i===acIndex); });
+  if(items[acIndex]) items[acIndex].scrollIntoView({block:'nearest'});
+}
+
+function closeAc(){
+  document.getElementById('acList').classList.remove('open');
+  document.getElementById('acList').innerHTML = '';
+}
+
+// Close dropdown when tapping outside
+document.addEventListener('click', function(e){
+  if(!e.target.closest('.ac-wrap')) closeAc();
+});
+</script>
+</body>
+</html>
