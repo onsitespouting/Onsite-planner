@@ -431,6 +431,7 @@ input,select,button,textarea{font-family:var(--sans);font-size:14px}
     <div class="sec">Add / edit supplier</div>
     <input type="hidden" id="sup-id">
     <div class="fl"><label>Name</label><input type="text" id="sup-name" placeholder="Supplier name"></div>
+    <div class="fl"><label>Supplies</label><input type="text" id="sup-supplies" placeholder="Spouting, fascia, downpipe"></div>
     <div class="g2">
       <div class="fl"><label>Contact</label><input type="text" id="sup-contact" placeholder="Rep name"></div>
       <div class="fl"><label>Account no.</label><input type="text" id="sup-account" placeholder="ONS001"></div>
@@ -1558,7 +1559,24 @@ function poWrite(key,val){
   catch(e){ setSt('Storage full — could not save','r'); return false; }
 }
 
-var poSuppliers = poRead('op_suppliers',[]);
+// Seeded on first run only — contact details are filled in via Manage.
+// Deleting one keeps it deleted; these are not re-added on later loads.
+var PO_DEFAULT_SUPPLIERS = [
+  {id:'sup_steeltube', name:'Steel & Tube',               supplies:'Roofing, spouting, steel'},
+  {id:'sup_itm',       name:'ITM Building Supplies',      supplies:'Timber, building supplies'},
+  {id:'sup_bop',       name:'BOP Spouting Supplies',      supplies:'Spouting, fascia, downpipe'},
+  {id:'sup_rigs',      name:'Rigs NZ',                    supplies:'Rigging, access'},
+  {id:'sup_dsg',       name:'DSG Site Safe',              supplies:'Site safety, PPE'},
+  {id:'sup_hps',       name:'Height Protection Services', supplies:'Height safety, harnesses'}
+];
+
+var poSuppliers = poRead('op_suppliers',null);
+if(poSuppliers===null){
+  poSuppliers=PO_DEFAULT_SUPPLIERS.map(function(s){
+    return {id:s.id,name:s.name,supplies:s.supplies,contact:'',account:'',phone:'',email:'',address:''};
+  });
+  poWrite('op_suppliers',poSuppliers);
+}
 var poPriceBook = poRead('op_prices',{});
 var poHistory   = poRead('op_pos',[]);
 var poCompany   = poRead('op_company',{name:'Onsite Spouting',address:'',phone:'',email:'',gst:'',yard:''});
@@ -1979,7 +1997,8 @@ function supRenderList(){
   poSuppliers.forEach(function(s,i){
     html+='<div class="lst-item">'
       +'<div style="min-width:0"><div class="lst-main">'+esc(s.name)+'</div>'
-      +'<div class="lst-sub">'+esc([s.contact,s.phone,s.email].filter(Boolean).join(' · ')||'no contact details')+'</div></div>'
+      +(s.supplies?'<div class="lst-sub">'+esc(s.supplies)+'</div>':'')
+      +'<div class="lst-sub">'+esc([s.contact,s.phone,s.email].filter(Boolean).join(' · ')||'no contact details yet')+'</div></div>'
       +'<div class="po-row">'
         +'<button class="btn sm" onclick="supEdit('+i+')">Edit</button>'
         +'<button class="btn sm" onclick="supDelete('+i+')" style="color:var(--red)">Del</button>'
@@ -1989,7 +2008,7 @@ function supRenderList(){
 }
 
 function supClearForm(){
-  ['sup-id','sup-name','sup-contact','sup-account','sup-phone','sup-email','sup-address']
+  ['sup-id','sup-name','sup-supplies','sup-contact','sup-account','sup-phone','sup-email','sup-address']
     .forEach(function(id){ document.getElementById(id).value=''; });
 }
 
@@ -1998,6 +2017,7 @@ function supEdit(i){
   if(!s) return;
   document.getElementById('sup-id').value=s.id;
   document.getElementById('sup-name').value=s.name||'';
+  document.getElementById('sup-supplies').value=s.supplies||'';
   document.getElementById('sup-contact').value=s.contact||'';
   document.getElementById('sup-account').value=s.account||'';
   document.getElementById('sup-phone').value=s.phone||'';
@@ -2012,6 +2032,7 @@ function supSave(){
   var rec={
     id:id||('sup_'+Date.now()),
     name:name,
+    supplies:fval('sup-supplies'),
     contact:fval('sup-contact'),
     account:fval('sup-account'),
     phone:fval('sup-phone'),
