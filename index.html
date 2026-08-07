@@ -123,6 +123,16 @@ input,select,button,textarea{font-family:var(--sans);font-size:14px}
 .badge{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.05em;padding:2px 6px;border-radius:4px;border:1px solid var(--border);color:var(--muted)}
 .badge.sent{color:var(--yellow);border-color:#b8c8f0}
 .badge.recv{color:var(--green);border-color:#a8d5b5}
+/* RECEIPTS / PURCHASES */
+.rcpt{display:flex;gap:9px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--border);cursor:pointer}
+.rcpt:last-child{border-bottom:none}
+.rcpt-th{width:44px;height:44px;border-radius:6px;border:1px solid var(--border);object-fit:cover;background:var(--bg);flex-shrink:0}
+.rcpt-th.none{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:8px;color:var(--muted)}
+.rcpt-b{flex:1;min-width:0}
+.rcpt-t{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcpt-s{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcpt-a{font-family:var(--mono);font-size:13px;font-weight:500;white-space:nowrap}
+.rcpt-view{width:100%;max-height:44vh;object-fit:contain;border:1px solid var(--border);border-radius:8px;background:var(--bg);margin-bottom:10px}
 /* PRINTABLE PO DOCUMENT */
 #poPrintArea{display:none}
 @media print{
@@ -164,6 +174,14 @@ input,select,button,textarea{font-family:var(--sans);font-size:14px}
 </div>
 <div style="flex:1;overflow:hidden;position:relative;display:flex;flex-direction:column" id="contentArea"><div class="pages" id="pages" style="flex:1;overflow:hidden;position:relative">
   <div class="pg on" id="pg-c">
+    <div class="sec">Enquiry</div>
+    <div class="fl"><label>Enquiry no. — all orders &amp; purchases are filed against this</label>
+      <div class="po-row">
+        <input type="text" id="enq" style="flex:1" placeholder="ENQ-26-0001" onchange="enqChange(this.value)">
+        <button class="btn" onclick="enqNew()">New</button>
+        <button class="btn" onclick="enqOpenList()">Files <span id="enq-count" class="ln-code"></span></button>
+      </div>
+    </div>
     <div class="sec">Customer</div>
     <div class="g2">
       <div class="fl"><label>First name</label><input type="text" id="fname" placeholder="Jane"></div>
@@ -226,6 +244,17 @@ input,select,button,textarea{font-family:var(--sans);font-size:14px}
     <button class="btn dk" onclick="document.getElementById('pi').click()" style="width:100%;margin-bottom:8px">+ Add photos</button>
     <input type="file" id="pi" accept="image/*" multiple style="display:none" onchange="addPhotos(this)">
     <div id="pgrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
+
+    <div class="sec">Purchases &amp; expenses</div>
+    <button class="btn dk" style="width:100%" onclick="document.getElementById('ri').click()">Photograph a receipt</button>
+    <input type="file" id="ri" accept="image/*" capture="environment" style="display:none" onchange="receiptCapture(this)">
+    <div class="chips" style="margin-top:8px">
+      <button class="chip" onclick="document.getElementById('ri2').click()">Pick from library</button>
+      <button class="chip" onclick="receiptNew(null)">Enter without photo</button>
+      <input type="file" id="ri2" accept="image/*" style="display:none" onchange="receiptCapture(this)">
+    </div>
+    <div class="po-sum" id="enq-sum"></div>
+    <div id="purch-list"></div>
   </div>
   <div class="pg" id="pg-s"></div>
 
@@ -267,9 +296,10 @@ input,select,button,textarea{font-family:var(--sans);font-size:14px}
     </div>
     <div class="fl"><label>Delivery address</label><input type="text" id="po-address" placeholder="82 Denny Hulme Drive, Mount Maunganui" oninput="poField('deliverAddress',this.value)"></div>
     <div class="g2">
-      <div class="fl"><label>Job reference</label><input type="text" id="po-jobref" placeholder="Smith — Mt Maunganui" oninput="poField('jobRef',this.value)"></div>
+      <div class="fl"><label>Enquiry no.</label><input type="text" id="po-enq" placeholder="ENQ-26-0001" oninput="poField('enq',this.value)"></div>
       <div class="fl"><label>Ordered by</label><input type="text" id="po-by" placeholder="Name" oninput="poField('orderedBy',this.value)"></div>
     </div>
+    <div class="fl"><label>Job reference</label><input type="text" id="po-jobref" placeholder="Smith — Mt Maunganui" oninput="poField('jobRef',this.value)"></div>
 
     <div class="sec">Items</div>
     <div class="chips">
@@ -455,6 +485,52 @@ input,select,button,textarea{font-family:var(--sans);font-size:14px}
   </div>
 </div>
 
+<div class="modal" id="rm">
+  <div class="mb">
+    <div class="mh"><span id="rc-title">Purchase</span> <button class="btn sm" onclick="receiptClose()">X</button></div>
+    <img id="rc-img" class="rcpt-view" alt="Receipt" style="display:none">
+    <div id="rc-nophoto" class="lst-empty" style="border:1px dashed var(--border);border-radius:8px;margin-bottom:10px">No photo attached</div>
+    <div class="fl"><label>Filed against enquiry</label><input type="text" id="rc-enq" placeholder="ENQ-26-0001"></div>
+    <div class="fl"><label>Supplier</label>
+      <div class="po-row"><select id="rc-supplier" style="flex:1"></select><button class="btn" onclick="poOpenSuppliers()">+</button></div>
+    </div>
+    <div class="g2">
+      <div class="fl"><label>Date</label><input type="date" id="rc-date"></div>
+      <div class="fl"><label>Docket / invoice no.</label><input type="text" id="rc-ref" placeholder="INV 88213"></div>
+    </div>
+    <div class="fl"><label>What was bought</label><input type="text" id="rc-desc" placeholder="Brackets, sealant, 2× downpipe"></div>
+    <div class="g2">
+      <div class="fl"><label>Category</label>
+        <select id="rc-cat"><option>Materials</option><option>Hire</option><option>Fuel</option><option>Subcontractor</option><option>Consumables</option><option>Other</option></select>
+      </div>
+      <div class="fl"><label>Amount</label><input type="number" id="rc-amount" inputmode="decimal" min="0" step="0.01" placeholder="0.00" oninput="receiptPreview()"></div>
+    </div>
+    <label class="chip" style="display:inline-flex;align-items:center;gap:6px;margin-bottom:10px">
+      <input type="checkbox" id="rc-incl" checked style="width:auto;margin:0" onchange="receiptPreview()"> amount includes GST
+    </label>
+    <div class="po-sum" style="margin-top:0;margin-bottom:12px">
+      <div class="po-sum-r"><span class="po-sum-l">Excl GST</span><span class="po-sum-v" id="rc-excl">$0.00</span></div>
+      <div class="po-sum-r"><span class="po-sum-l">GST 15%</span><span class="po-sum-v" id="rc-gst">$0.00</span></div>
+      <div class="po-sum-r big"><span class="po-sum-l">Total incl GST</span><span class="po-sum-v" id="rc-incltot">$0.00</span></div>
+    </div>
+    <div class="fl"><label>Purchase order</label>
+      <select id="rc-po"></select>
+      <div class="ln-code" style="margin-top:4px">Attach this purchase to an order, or raise a new one from it.</div>
+    </div>
+    <div class="po-row" style="margin-top:12px">
+      <button class="btn dk" style="flex:1" onclick="receiptSave()">Save purchase</button>
+      <button class="btn" onclick="receiptDelete()" style="color:var(--red)">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="fm">
+  <div class="mb">
+    <div class="mh">Job files <button class="btn sm" onclick="document.getElementById('fm').classList.remove('on')">X</button></div>
+    <div id="file-list"></div>
+  </div>
+</div>
+
 <div id="poPrintArea"></div>
 
 <script>
@@ -542,6 +618,7 @@ function showTab(n) {
     document.getElementById('sketchPage').classList.remove('on');
   }
   if(n==='p') poSyncFromJob();
+  if(n==='c') enqRender();
 }
 
 function saveKeys(){
@@ -1405,6 +1482,7 @@ function exportJob(){
   var colour=document.getElementById('gutcolour')?document.getElementById('gutcolour').value:'—';
   var downpipes=document.getElementById('downpipes')?document.getElementById('downpipes').value:'—';
   var text='ONSITE JOB SHEET\n'+Array(33).join('\u2500')
+    +'\nEnquiry: '+(g('enq')||'\u2014')
     +'\nCustomer: '+g('fname')+' '+g('lname')
     +'\nPhone: '+g('phone')+'\nEmail: '+g('email')
     +'\nAddress: '+g('address')+'\nJob: '+g('jobtype')
@@ -1418,11 +1496,42 @@ function exportJob(){
     +'\n\nORDER TALLY\n'+Array(33).join('\u2500')
     +'\n4.8m: '+(n48||0)+' lengths'
     +'\n5.5m: '+(n55||0)+' lengths'
-    +'\n7.0m: '+(n70||0)+' lengths';
+    +'\n7.0m: '+(n70||0)+' lengths'
+    +expenseBlock(g('enq'));
   var a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));
-  a.download='job_'+(g('lname')||'job').replace(/\s/g,'_')+'.txt';
+  a.download=(g('enq')||'job_'+(g('lname')||'job')).replace(/\s/g,'_')+'.txt';
   a.click();
+}
+
+// Expenses filed against the enquiry, appended to the job sheet
+function expenseBlock(enq){
+  if(!enq) return '';
+  var rule=Array(33).join('─');
+  var t=enqTotals(enq);
+  var purch=poPurchases.filter(function(p){ return p.enq===enq; })
+    .sort(function(a,b){ return (a.date||'')<(b.date||'')?-1:1; })
+    .map(function(p){
+      var s=poSupplier(p.supplierId);
+      return '  '+(p.date||'—')+'  '+(s?s.name:(p.supplierName||'—'))
+        +(p.ref?' ['+p.ref+']':'')+(p.photoId?' [photo]':'')
+        +'\n    '+(p.desc||p.category||'Purchase')+' — '+money(p.amountIncl)+' incl GST'
+        +(p.poNumber?' — '+p.poNumber:'');
+    }).join('\n');
+  var orders=poHistory.filter(function(p){ return p.enq===enq; }).map(function(p){
+    var sub=0; p.lines.forEach(function(l){ sub+=(l.qty||0)*(l.price||0); });
+    var s=poSupplier(p.supplierId);
+    return '  '+p.number+'  '+(s?s.name:'—')+' — '+money(sub*(1+GST_RATE))+' incl GST ('
+      +(p.status||'Draft')+(t.receipted[p.id]?', receipted above':'')+')';
+  }).join('\n');
+  return '\n\nPURCHASES — '+enq+'\n'+rule
+    +'\n'+(purch||'  None')
+    +'\n\nPURCHASE ORDERS — '+enq+'\n'+rule
+    +'\n'+(orders||'  None')
+    +'\n\nEXPENSE TOTAL — '+enq+'\n'+rule
+    +'\nReceipted ('+t.nPurch+'): '+money(t.purch)
+    +'\nOrders outstanding ('+t.nPoOut+' of '+t.nPo+'): '+money(t.po)
+    +'\nTotal: '+money(t.total)+' incl GST';
 }
 
 function shareJob(){
@@ -1623,6 +1732,7 @@ function poNew(confirmFirst){
     deliverTo:'Job site',
     deliverAddress:fval('address'),
     jobRef:poJobRef(),
+    enq:enqCurrent(),
     orderedBy:po?po.orderedBy:'',
     status:'Draft',
     notes:'',
@@ -1640,6 +1750,7 @@ function poJobRef(){
 // Pull job details across when the tab is opened, without clobbering edits
 function poSyncFromJob(){
   if(!po) poNew(false);
+  if(!po.enq){ po.enq=enqCurrent(); document.getElementById('po-enq').value=po.enq; }
   if(!po.jobRef) { po.jobRef=poJobRef(); document.getElementById('po-jobref').value=po.jobRef; }
   if(!po.deliverAddress && po.deliverTo==='Job site'){
     po.deliverAddress=fval('address');
@@ -1815,6 +1926,7 @@ function poRender(){
   document.getElementById('po-status').value=po.status||'Draft';
   document.getElementById('po-address').value=po.deliverAddress||'';
   document.getElementById('po-jobref').value=po.jobRef||'';
+  document.getElementById('po-enq').value=po.enq||'';
   document.getElementById('po-by').value=po.orderedBy||'';
   document.getElementById('po-notes').value=po.notes||'';
   poRenderSupplierSelect();
@@ -1919,6 +2031,7 @@ function poSave(){
     alert('Saved '+po.number+' — '+money(poTotals().total)+' incl GST');
   }
   poRenderMeta();
+  enqRender();
 }
 
 function poOpenHistory(){
@@ -1938,7 +2051,7 @@ function poRenderHistory(){
       +'<div style="min-width:0">'
         +'<div class="lst-main">'+esc(p.number)+' <span class="badge '+cls+'">'+esc(p.status||'Draft')+'</span></div>'
         +'<div class="lst-sub">'+esc(p.date||'')+' · '+esc(s?s.name:'no supplier')+' · '+money(sub*(1+GST_RATE))+'</div>'
-        +'<div class="lst-sub">'+esc(p.jobRef||'')+'</div>'
+        +'<div class="lst-sub">'+esc(p.enq||'unfiled')+(p.jobRef?' · '+esc(p.jobRef):'')+'</div>'
       +'</div>'
       +'<div class="po-row">'
         +'<button class="btn sm" onclick="poOpen('+i+')">Open</button>'
@@ -1981,6 +2094,7 @@ function poDelete(i){
   poWrite('op_pos',poHistory);
   poRenderHistory();
   poRenderMeta();
+  enqRender();
 }
 
 // ── SUPPLIERS ─────────────────────────────────────────────────
@@ -2099,6 +2213,7 @@ function poDocText(){
     +'\nRequired by: '+(po.required||'—')
     +'\nDeliver to: '+(po.deliverTo||'—')
     +'\nAddress: '+(po.deliverAddress||'—')
+    +'\nEnquiry: '+(po.enq||'—')
     +'\nJob ref: '+(po.jobRef||'—')
     +'\nOrdered by: '+(po.orderedBy||'—')
     +'\n\nITEMS\n'+rule
@@ -2145,6 +2260,7 @@ function poDocHtml(){
         +'<br><span class="pd-mono">Required by '+esc(po.required||'—')+'</span>'
       +'</div></div>'
       +'<div class="pd-col"><div class="pd-lbl">Job</div><div class="pd-sm">'
+        +'<span class="pd-mono"><strong>'+esc(po.enq||'—')+'</strong></span><br>'
         +esc(po.jobRef||'—')
         +(po.orderedBy?'<br><br>Ordered by '+esc(po.orderedBy):'')
         +'<br>Status: '+esc(po.status||'Draft')
@@ -2192,6 +2308,450 @@ function poShare(){
   else if(navigator.clipboard) navigator.clipboard.writeText(text).then(function(){ setSt('Order copied','g'); });
 }
 
+// ══ ENQUIRIES, JOB FILES & PURCHASES ══════════════════════════
+// Every order and every over-the-counter purchase is filed against an
+// enquiry number, so the job file carries its own running expense total.
+
+var JOB_FIELDS = ['fname','lname','phone','email','address','jobtype','jobdate',
+  'gutcolour','downpipes','jobnotes','proptype','yearbuilt','access'];
+
+var poPurchases = poRead('op_purchases',[]);
+var poJobs      = poRead('op_jobs',{});
+var jobSaveTimer = null;
+
+function enqPeek(){
+  var seq=parseInt(localStorage.getItem('op_enq_seq')||'0',10)+1;
+  return 'ENQ-'+new Date().getFullYear().toString().slice(-2)+'-'+('000'+seq).slice(-4);
+}
+function enqCommit(num){
+  var m=/^ENQ-\d{2}-(\d+)$/.exec(num||'');
+  if(!m) return;
+  var seq=parseInt(m[1],10);
+  if(seq>parseInt(localStorage.getItem('op_enq_seq')||'0',10)) localStorage.setItem('op_enq_seq',String(seq));
+}
+function enqCurrent(){ return fval('enq'); }
+
+function enqNew(){
+  var num=enqPeek();
+  enqCommit(num);
+  document.getElementById('enq').value=num;
+  JOB_FIELDS.forEach(function(id){
+    var el=document.getElementById(id);
+    if(!el) return;
+    if(id==='jobdate') el.value=new Date().toISOString().split('T')[0];
+    else if(el.tagName==='SELECT') el.selectedIndex=0;
+    else el.value='';
+  });
+  jobSave();
+  if(po && !po.lines.length){ po.enq=num; po.jobRef=''; poRender(); }
+  enqRender();
+  setSt('Started '+num,'g');
+}
+
+// Typing an existing enquiry number opens that file
+function enqChange(v){
+  var num=(v||'').trim();
+  if(!num){ enqRender(); return; }
+  enqCommit(num);
+  if(poJobs[num]){
+    if(confirm('Open job file '+num+'? The details on screen will be replaced.')) jobLoad(num);
+  } else {
+    jobSave();
+  }
+  if(po) { po.enq=num; document.getElementById('po-enq').value=num; }
+  enqRender();
+}
+
+// ── JOB FILE PERSISTENCE ──────────────────────────────────────
+function jobSave(){
+  var num=enqCurrent();
+  if(!num) return;
+  var rec={enq:num,savedAt:new Date().toISOString()};
+  JOB_FIELDS.forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) rec[id]=el.value;
+  });
+  poJobs[num]=rec;
+  poWrite('op_jobs',poJobs);
+}
+
+function jobSaveSoon(){
+  clearTimeout(jobSaveTimer);
+  jobSaveTimer=setTimeout(function(){ jobSave(); enqRender(); },700);
+}
+
+function jobLoad(num){
+  var rec=poJobs[num];
+  if(!rec) return;
+  document.getElementById('enq').value=num;
+  JOB_FIELDS.forEach(function(id){
+    var el=document.getElementById(id);
+    if(el && rec[id]!==undefined) el.value=rec[id];
+  });
+  if(po){ po.enq=num; po.jobRef=poJobRef(); po.deliverAddress=rec.address||''; poRender(); }
+  enqRender();
+  setSt('Opened '+num,'g');
+}
+
+var enqListKeys=[];
+function enqOpenList(){
+  var keys=Object.keys(poJobs).sort().reverse();
+  enqListKeys=keys;
+  var box=document.getElementById('file-list');
+  if(!keys.length){ box.innerHTML='<div class="lst-empty">No job files yet.</div>'; }
+  else {
+    box.innerHTML=keys.map(function(num,ki){
+      var j=poJobs[num], t=enqTotals(num);
+      var who=((j.fname||'')+' '+(j.lname||'')).trim()||'—';
+      return '<div class="lst-item">'
+        +'<div style="min-width:0">'
+          +'<div class="lst-main">'+esc(num)+'</div>'
+          +'<div class="lst-sub">'+esc(who)+' · '+esc((j.address||'').split(',')[0]||'no address')+'</div>'
+          +'<div class="lst-sub">'+t.nPurch+' purchase'+(t.nPurch!==1?'s':'')+' · '+t.nPo+' order'+(t.nPo!==1?'s':'')+' · '+money(t.total)+'</div>'
+        +'</div>'
+        +'<div class="po-row"><button class="btn sm" onclick="enqOpenFile('+ki+')">Open</button></div>'
+      +'</div>';
+    }).join('');
+  }
+  document.getElementById('fm').classList.add('on');
+}
+
+function enqOpenFile(i){
+  var num=enqListKeys[i];
+  if(!num) return;
+  document.getElementById('fm').classList.remove('on');
+  jobLoad(num);
+  showTab('c');
+}
+
+// ── EXPENSE ROLL-UP ───────────────────────────────────────────
+// Receipted spend is what was actually paid; an order still on the books is a
+// commitment. An order that has a receipt against it is only counted once —
+// via the receipt — so raising a PO from a docket never doubles the expense.
+function enqTotals(num){
+  var purch=0,nPurch=0,poOut=0,nPo=0,nPoOut=0;
+  var receipted={};
+  poPurchases.forEach(function(p){
+    if(p.enq!==num) return;
+    purch+=p.amountIncl||0; nPurch++;
+    if(p.poId) receipted[p.poId]=true;
+  });
+  poHistory.forEach(function(p){
+    if(p.enq!==num) return;
+    nPo++;
+    if(receipted[p.id]) return;
+    var sub=0;
+    p.lines.forEach(function(l){ sub+=(l.qty||0)*(l.price||0); });
+    poOut+=sub*(1+GST_RATE); nPoOut++;
+  });
+  return {purch:purch,nPurch:nPurch,po:poOut,nPo:nPo,nPoOut:nPoOut,
+    receipted:receipted,total:purch+poOut};
+}
+
+function enqRender(){
+  var num=enqCurrent();
+  document.getElementById('enq-count').textContent=Object.keys(poJobs).length?'('+Object.keys(poJobs).length+')':'';
+  var t=enqTotals(num);
+  document.getElementById('enq-sum').innerHTML=
+     '<div class="po-sum-r"><span class="po-sum-l">Receipted ('+t.nPurch+')</span><span class="po-sum-v">'+money(t.purch)+'</span></div>'
+    +'<div class="po-sum-r"><span class="po-sum-l">Orders outstanding ('+t.nPoOut+' of '+t.nPo+')</span><span class="po-sum-v">'+money(t.po)+'</span></div>'
+    +'<div class="po-sum-r big"><span class="po-sum-l">Expense on '+esc(num||'this file')+'</span><span class="po-sum-v">'+money(t.total)+'</span></div>';
+  purchRender();
+}
+
+var purchListIds=[];
+function purchRender(){
+  var num=enqCurrent();
+  var box=document.getElementById('purch-list');
+  var mine=poPurchases.filter(function(p){ return p.enq===num; })
+    .sort(function(a,b){ return (b.date||'')<(a.date||'')?-1:1; });
+  if(!num){ box.innerHTML='<div class="lst-empty">Set an enquiry number to file purchases against this job.</div>'; return; }
+  if(!mine.length){ box.innerHTML='<div class="lst-empty">No purchases on '+esc(num)+' yet.</div>'; return; }
+  purchListIds=mine.map(function(p){ return p.id; });
+  box.innerHTML=mine.map(function(p,pi){
+    var s=poSupplier(p.supplierId);
+    var link=p.poNumber?' · '+esc(p.poNumber):'';
+    return '<div class="rcpt" onclick="receiptOpen('+pi+')">'
+      +(p.photoId
+        ? '<img class="rcpt-th" id="th-'+esc(p.id)+'" alt="Receipt">'
+        : '<div class="rcpt-th none">no<br>photo</div>')
+      +'<div class="rcpt-b">'
+        +'<div class="rcpt-t">'+esc(p.desc||p.category||'Purchase')+'</div>'
+        +'<div class="rcpt-s">'+esc(p.date||'')+' · '+esc(s?s.name:(p.supplierName||'—'))+(p.ref?' · '+esc(p.ref):'')+link+'</div>'
+      +'</div>'
+      +'<div class="rcpt-a">'+money(p.amountIncl)+'</div>'
+    +'</div>';
+  }).join('');
+  mine.forEach(function(p){
+    if(!p.photoId) return;
+    photoGet(p.photoId).then(function(src){
+      var el=document.getElementById('th-'+p.id);
+      if(el && src) el.src=src;
+    });
+  });
+}
+
+// ── PHOTO STORE (IndexedDB, falling back to localStorage) ─────
+var idbConn=null, idbBroken=false;
+function idbOpen(){
+  return new Promise(function(res,rej){
+    if(idbConn) return res(idbConn);
+    if(idbBroken || !window.indexedDB) return rej(new Error('no indexeddb'));
+    var r;
+    try{ r=indexedDB.open('onsite_planner',1); }
+    catch(e){ idbBroken=true; return rej(e); }        // file:// origins throw here
+    r.onupgradeneeded=function(e){
+      var db=e.target.result;
+      if(!db.objectStoreNames.contains('receipts')) db.createObjectStore('receipts');
+    };
+    r.onsuccess=function(){ idbConn=r.result; res(idbConn); };
+    r.onerror=function(){ idbBroken=true; rej(r.error); };
+  });
+}
+function idbTx(mode,fn){
+  return idbOpen().then(function(db){
+    return new Promise(function(res,rej){
+      var t=db.transaction('receipts',mode);
+      var q=fn(t.objectStore('receipts'));
+      t.onerror=function(){ rej(t.error); };
+      if(q) q.onsuccess=function(){ res(q.result); };
+      else t.oncomplete=function(){ res(true); };
+    });
+  });
+}
+function photoPut(id,dataUrl){
+  return idbTx('readwrite',function(st){ st.put(dataUrl,id); })
+    .catch(function(){ localStorage.setItem('op_rcpt_'+id,dataUrl); return true; });
+}
+function photoGet(id){
+  return idbTx('readonly',function(st){ return st.get(id); })
+    .then(function(v){ return v||localStorage.getItem('op_rcpt_'+id); })
+    .catch(function(){ return localStorage.getItem('op_rcpt_'+id); });
+}
+function photoDel(id){
+  localStorage.removeItem('op_rcpt_'+id);
+  return idbTx('readwrite',function(st){ st.delete(id); }).catch(function(){ return true; });
+}
+
+// Receipts are shrunk before storing — a phone photo is far bigger than needed
+function downscale(file,maxDim,quality){
+  return new Promise(function(res,rej){
+    var fr=new FileReader();
+    fr.onload=function(e){
+      var img=new Image();
+      img.onload=function(){
+        var s=Math.min(1,maxDim/Math.max(img.width,img.height));
+        var c=document.createElement('canvas');
+        c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        try{ res(c.toDataURL('image/jpeg',quality)); }catch(err){ rej(err); }
+      };
+      img.onerror=function(){ rej(new Error('bad image')); };
+      img.src=e.target.result;
+    };
+    fr.onerror=function(){ rej(fr.error); };
+    fr.readAsDataURL(file);
+  });
+}
+
+// ── PURCHASE CAPTURE ──────────────────────────────────────────
+var rcEditId=null, rcPhotoId=null, rcPhotoSrc=null;
+
+function receiptCapture(input){
+  var file=input.files&&input.files[0];
+  input.value='';
+  if(!file) return;
+  if(!enqCurrent()){ alert('Set an enquiry number first — purchases are filed against it.'); return; }
+  downscale(file,1600,0.72).then(function(dataUrl){
+    var id='rcpt_'+Date.now();
+    return photoPut(id,dataUrl).then(function(){ receiptNew(id,dataUrl); });
+  }).catch(function(){
+    alert('Could not read that image. Try again, or enter the purchase without a photo.');
+  });
+}
+
+function receiptNew(photoId,dataUrl){
+  if(!enqCurrent()){ alert('Set an enquiry number first — purchases are filed against it.'); return; }
+  rcEditId=null; rcPhotoId=photoId||null; rcPhotoSrc=dataUrl||null;
+  document.getElementById('rc-title').textContent='New purchase';
+  document.getElementById('rc-enq').value=enqCurrent();
+  document.getElementById('rc-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('rc-ref').value='';
+  document.getElementById('rc-desc').value='';
+  document.getElementById('rc-cat').value='Materials';
+  document.getElementById('rc-amount').value='';
+  document.getElementById('rc-incl').checked=true;
+  receiptFillSelects('','');
+  receiptShowPhoto(dataUrl);
+  receiptPreview();
+  document.getElementById('rm').classList.add('on');
+}
+
+function receiptOpen(i){
+  var id=purchListIds[i];
+  var p=null;
+  poPurchases.forEach(function(x){ if(x.id===id) p=x; });
+  if(!p) return;
+  rcEditId=p.id; rcPhotoId=p.photoId||null; rcPhotoSrc=null;
+  document.getElementById('rc-title').textContent='Purchase';
+  document.getElementById('rc-enq').value=p.enq||'';
+  document.getElementById('rc-date').value=p.date||'';
+  document.getElementById('rc-ref').value=p.ref||'';
+  document.getElementById('rc-desc').value=p.desc||'';
+  document.getElementById('rc-cat').value=p.category||'Materials';
+  document.getElementById('rc-amount').value=p.inclEntered===false?(p.amountExcl||''):(p.amountIncl||'');
+  document.getElementById('rc-incl').checked=p.inclEntered!==false;
+  receiptFillSelects(p.supplierId||'',p.poId||'');
+  receiptShowPhoto(null);
+  if(p.photoId) photoGet(p.photoId).then(receiptShowPhoto);
+  receiptPreview();
+  document.getElementById('rm').classList.add('on');
+}
+
+function receiptShowPhoto(src){
+  var img=document.getElementById('rc-img');
+  var none=document.getElementById('rc-nophoto');
+  if(src){ img.src=src; img.style.display='block'; none.style.display='none'; }
+  else { img.removeAttribute('src'); img.style.display='none'; none.style.display=rcPhotoId?'none':'block'; }
+}
+
+function receiptFillSelects(supplierId,poId){
+  var sel=document.getElementById('rc-supplier');
+  sel.innerHTML='<option value="">— Select supplier —</option>'+poSuppliers.map(function(s){
+    return '<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>';
+  }).join('');
+  sel.value=supplierId||'';
+  var enq=document.getElementById('rc-enq').value.trim();
+  var psel=document.getElementById('rc-po');
+  var opts='<option value="">— Not on an order —</option><option value="__new">+ Raise a new order from this purchase</option>';
+  poHistory.forEach(function(p){
+    if(p.enq && enq && p.enq!==enq) return;
+    opts+='<option value="'+esc(p.id)+'">'+esc(p.number)+' — '+esc(poSupplier(p.supplierId)?poSupplier(p.supplierId).name:'no supplier')+'</option>';
+  });
+  psel.innerHTML=opts;
+  psel.value=poId||'';
+}
+
+function receiptAmounts(){
+  var amt=parseFloat(document.getElementById('rc-amount').value)||0;
+  var incl=document.getElementById('rc-incl').checked;
+  var excl=incl?amt/(1+GST_RATE):amt;
+  var total=incl?amt:amt*(1+GST_RATE);
+  return {excl:excl,gst:total-excl,incl:total,entered:incl};
+}
+
+function receiptPreview(){
+  var a=receiptAmounts();
+  document.getElementById('rc-excl').textContent=money(a.excl);
+  document.getElementById('rc-gst').textContent=money(a.gst);
+  document.getElementById('rc-incltot').textContent=money(a.incl);
+}
+
+function receiptSave(){
+  var enq=fval('rc-enq');
+  if(!enq){ alert('An enquiry number is required — that is what the expense is filed against.'); return; }
+  var a=receiptAmounts();
+  if(!(a.incl>0)){ alert('Enter the amount on the receipt.'); return; }
+  enqCommit(enq);
+  var supplierId=document.getElementById('rc-supplier').value;
+  var s=poSupplier(supplierId);
+  var poChoice=document.getElementById('rc-po').value;
+  var rec={
+    id:rcEditId||('pur_'+Date.now()),
+    enq:enq,
+    date:fval('rc-date')||new Date().toISOString().split('T')[0],
+    supplierId:supplierId,
+    supplierName:s?s.name:'',
+    ref:fval('rc-ref'),
+    desc:fval('rc-desc'),
+    category:document.getElementById('rc-cat').value,
+    amountExcl:a.excl, gst:a.gst, amountIncl:a.incl, inclEntered:a.entered,
+    photoId:rcPhotoId||null,
+    poId:'', poNumber:'',
+    createdAt:new Date().toISOString()
+  };
+
+  if(poChoice==='__new'){
+    var raised=poFromPurchase(rec);
+    rec.poId=raised.id; rec.poNumber=raised.number;
+  } else if(poChoice){
+    poHistory.forEach(function(p){
+      if(p.id===poChoice){ rec.poId=p.id; rec.poNumber=p.number; }
+    });
+    poAttachReceipt(rec);
+  }
+
+  var idx=-1;
+  for(var i=0;i<poPurchases.length;i++) if(poPurchases[i].id===rec.id) idx=i;
+  if(idx>=0) poPurchases[idx]=rec; else poPurchases.unshift(rec);
+  poWrite('op_purchases',poPurchases);
+
+  receiptClose();
+  enqRender();
+  poRenderMeta();
+  setSt('Purchase filed to '+enq,'g');
+  alert('Filed '+money(rec.amountIncl)+' to '+enq+(rec.poNumber?' on '+rec.poNumber:''));
+}
+
+// Turn an over-the-counter purchase into a receipted purchase order
+function poFromPurchase(rec){
+  var num=poPeekNumber();
+  var order={
+    id:'po_'+Date.now()+'_r',
+    number:num,
+    date:rec.date,
+    required:rec.date,
+    supplierId:rec.supplierId,
+    deliverTo:'Supplier pickup',
+    deliverAddress:(poSupplier(rec.supplierId)||{}).address||'',
+    jobRef:poJobRef(),
+    enq:rec.enq,
+    orderedBy:po?po.orderedBy:'',
+    status:'Received',
+    notes:'Raised from counter purchase'+(rec.ref?' — docket '+rec.ref:''),
+    receiptPhotoId:rec.photoId||null,
+    receiptRef:rec.ref||'',
+    lines:[{code:'MISC',desc:rec.desc||rec.category||'Counter purchase',unit:'ea',qty:1,price:rec.amountExcl,auto:false}],
+    savedAt:new Date().toISOString()
+  };
+  poHistory.unshift(order);
+  poWrite('op_pos',poHistory);
+  poCommitNumber(num);
+  return order;
+}
+
+function poAttachReceipt(rec){
+  poHistory.forEach(function(p){
+    if(p.id!==rec.poId) return;
+    if(rec.photoId) p.receiptPhotoId=rec.photoId;
+    if(rec.ref) p.receiptRef=rec.ref;
+    if(p.status==='Draft'||p.status==='Sent') p.status='Received';
+  });
+  poWrite('op_pos',poHistory);
+  if(po && po.id===rec.poId){
+    po.receiptPhotoId=rec.photoId||po.receiptPhotoId;
+    po.status='Received';
+    document.getElementById('po-status').value=po.status;
+  }
+}
+
+function receiptDelete(){
+  if(!rcEditId){ receiptClose(); return; }
+  var p=null;
+  poPurchases.forEach(function(x){ if(x.id===rcEditId) p=x; });
+  if(!p || !confirm('Delete this purchase and its photo?')) return;
+  if(p.photoId) photoDel(p.photoId);
+  poPurchases=poPurchases.filter(function(x){ return x.id!==rcEditId; });
+  poWrite('op_purchases',poPurchases);
+  receiptClose();
+  enqRender();
+}
+
+function receiptClose(){
+  document.getElementById('rm').classList.remove('on');
+  rcEditId=null; rcPhotoId=null; rcPhotoSrc=null;
+}
+
 // ── INIT ──────────────────────────────────────────────────────
 (function poInit(){
   ['co-name','co-address','co-phone','co-email','co-gst','co-yard'].forEach(function(id){
@@ -2199,6 +2759,21 @@ function poShare(){
     document.getElementById(id).value=poCompany[k]||'';
   });
   poNew(false);
+
+  // Reopen the most recently touched job file, else start a fresh enquiry
+  var keys=Object.keys(poJobs).sort(function(a,b){
+    return (poJobs[b].savedAt||'')<(poJobs[a].savedAt||'')?-1:1;
+  });
+  if(keys.length) jobLoad(keys[0]);
+  else { document.getElementById('enq').value=enqPeek(); enqCommit(enqCurrent()); jobSave(); }
+  if(po){ po.enq=enqCurrent(); document.getElementById('po-enq').value=po.enq; }
+  enqRender();
+
+  JOB_FIELDS.forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) el.addEventListener('input',jobSaveSoon);
+  });
+  document.getElementById('rc-enq').addEventListener('change',function(){ receiptFillSelects(document.getElementById('rc-supplier').value,''); });
 })();
 </script>
 </body>
