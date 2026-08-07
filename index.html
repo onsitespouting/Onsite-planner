@@ -86,7 +86,67 @@ input,select,button,textarea{font-family:var(--sans);font-size:14px}
 .kr input{flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-family:var(--mono);font-size:11px;background:var(--bg);outline:none}
 .spin{width:11px;height:11px;border:2px solid rgba(255,255,255,0.35);border-top-color:#fff;border-radius:50%;animation:sp .6s linear infinite;display:inline-block}
 @keyframes sp{to{transform:rotate(360deg)}}
-
+/* PURCHASE ORDER */
+.po-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:14px}
+.po-no{font-family:var(--mono);font-size:16px;font-weight:500;letter-spacing:.02em}
+.po-meta{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:2px}
+.po-row{display:flex;gap:6px}
+.lines{border:1px solid var(--border);border-radius:8px;background:var(--surface);overflow:hidden}
+.ln{border-bottom:1px solid var(--border);padding:9px 10px}
+.ln:last-child{border-bottom:none}
+.ln-top{display:flex;gap:6px;align-items:flex-start;margin-bottom:7px}
+.ln-desc{flex:1;min-width:0;border:none;background:none;font-size:13px;font-weight:500;color:var(--text);outline:none;padding:1px 0}
+.ln-code{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.04em}
+.ln-del{border:none;background:none;color:var(--red);font-size:15px;line-height:1;cursor:pointer;padding:0 2px;flex-shrink:0}
+.ln-grid{display:grid;grid-template-columns:1fr 1fr 1.1fr auto;gap:6px;align-items:end}
+.ln-f label{display:block;font-family:var(--mono);font-size:8px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:2px}
+.ln-f input,.ln-f select{width:100%;padding:5px 6px;border:1px solid var(--border);border-radius:5px;font-family:var(--mono);font-size:12px;background:var(--bg);color:var(--text);outline:none;-webkit-appearance:none}
+.ln-f input:focus,.ln-f select:focus{border-color:var(--text)}
+.ln-tot{font-family:var(--mono);font-size:12px;font-weight:500;text-align:right;min-width:64px;padding-bottom:6px}
+.ln-empty{padding:18px 12px;text-align:center;font-size:12px;color:var(--muted)}
+.po-sum{margin-top:12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:10px 12px}
+.po-sum-r{display:flex;justify-content:space-between;align-items:baseline;padding:3px 0}
+.po-sum-r.big{border-top:1px solid var(--border);margin-top:6px;padding-top:8px}
+.po-sum-l{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.po-sum-v{font-family:var(--mono);font-size:13px;font-weight:500}
+.po-sum-r.big .po-sum-v{font-size:18px}
+.po-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.po-acts .btn{flex:1;min-width:84px}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.chip{font-family:var(--mono);font-size:10px;padding:6px 10px;border:1px solid var(--border);border-radius:20px;background:var(--surface);color:var(--text);cursor:pointer;white-space:nowrap}
+.chip.dk{background:var(--text);color:#fff;border-color:var(--text)}
+.lst-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 2px;border-bottom:1px solid var(--border)}
+.lst-item:last-child{border-bottom:none}
+.lst-main{font-size:13px;font-weight:500}
+.lst-sub{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:2px}
+.lst-empty{padding:16px 2px;font-size:12px;color:var(--muted);text-align:center}
+.badge{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.05em;padding:2px 6px;border-radius:4px;border:1px solid var(--border);color:var(--muted)}
+.badge.sent{color:var(--yellow);border-color:#b8c8f0}
+.badge.recv{color:var(--green);border-color:#a8d5b5}
+/* PRINTABLE PO DOCUMENT */
+#poPrintArea{display:none}
+@media print{
+  body{height:auto;overflow:visible;display:block;background:#fff}
+  body>*{display:none!important}
+  #poPrintArea{display:block!important;font-family:'IBM Plex Sans',sans-serif;color:#000;font-size:11pt}
+  #poPrintArea .pd-hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:14px}
+  #poPrintArea .pd-t{font-size:20pt;font-weight:600;letter-spacing:.04em}
+  #poPrintArea .pd-sm{font-size:9pt;line-height:1.5}
+  #poPrintArea .pd-mono{font-family:'IBM Plex Mono',monospace}
+  #poPrintArea .pd-cols{display:flex;gap:24px;margin-bottom:16px}
+  #poPrintArea .pd-col{flex:1}
+  #poPrintArea .pd-lbl{font-family:'IBM Plex Mono',monospace;font-size:8pt;text-transform:uppercase;letter-spacing:.08em;color:#555;border-bottom:1px solid #ccc;padding-bottom:3px;margin-bottom:5px}
+  #poPrintArea table{width:100%;border-collapse:collapse;font-size:10pt}
+  #poPrintArea th{font-family:'IBM Plex Mono',monospace;font-size:8pt;text-transform:uppercase;letter-spacing:.06em;text-align:left;border-bottom:1.5px solid #000;padding:5px 4px}
+  #poPrintArea td{padding:6px 4px;border-bottom:1px solid #ddd;vertical-align:top}
+  #poPrintArea .num{text-align:right;font-family:'IBM Plex Mono',monospace;white-space:nowrap}
+  #poPrintArea .pd-tot{margin-top:12px;margin-left:auto;width:250px}
+  #poPrintArea .pd-tot div{display:flex;justify-content:space-between;padding:3px 0;font-family:'IBM Plex Mono',monospace;font-size:10pt}
+  #poPrintArea .pd-tot .grand{border-top:1.5px solid #000;margin-top:5px;padding-top:7px;font-size:13pt;font-weight:600}
+  #poPrintArea .pd-notes{margin-top:20px;font-size:10pt;line-height:1.5}
+  #poPrintArea .pd-foot{margin-top:28px;padding-top:8px;border-top:1px solid #ccc;font-size:8pt;color:#555;font-family:'IBM Plex Mono',monospace}
+  @page{margin:14mm}
+}
 </style>
 </head>
 <body>
@@ -100,6 +160,7 @@ input,select,button,textarea{font-family:var(--sans);font-size:14px}
 <div class="tabs">
   <button class="tab on" id="t-c" onclick="showTab('c')">Job</button>
   <button class="tab" id="t-s" onclick="showTab('s')">Roof Plan</button>
+  <button class="tab" id="t-p" onclick="showTab('p')">Order</button>
 </div>
 <div style="flex:1;overflow:hidden;position:relative;display:flex;flex-direction:column" id="contentArea"><div class="pages" id="pages" style="flex:1;overflow:hidden;position:relative">
   <div class="pg on" id="pg-c">
@@ -167,6 +228,79 @@ input,select,button,textarea{font-family:var(--sans);font-size:14px}
     <div id="pgrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
   </div>
   <div class="pg" id="pg-s"></div>
+
+  <div class="pg" id="pg-p">
+    <div class="po-head">
+      <div>
+        <div class="po-no" id="po-no">—</div>
+        <div class="po-meta" id="po-meta">Draft · no items</div>
+      </div>
+      <div class="po-row">
+        <button class="btn sm" onclick="poNew(true)">New</button>
+        <button class="btn sm" onclick="poOpenHistory()">Saved <span id="po-count" class="ln-code"></span></button>
+      </div>
+    </div>
+
+    <div class="sec">Supplier &amp; delivery</div>
+    <div class="fl">
+      <label>Supplier</label>
+      <div class="po-row">
+        <select id="po-supplier" style="flex:1" onchange="poSetSupplier(this.value)"></select>
+        <button class="btn" onclick="poOpenSuppliers()">Manage</button>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="fl"><label>Order date</label><input type="date" id="po-date" onchange="poField('date',this.value)"></div>
+      <div class="fl"><label>Required by</label><input type="date" id="po-required" onchange="poField('required',this.value)"></div>
+    </div>
+    <div class="g2">
+      <div class="fl"><label>Deliver to</label>
+        <select id="po-deliverto" onchange="poSetDeliverTo(this.value)">
+          <option>Job site</option><option>Yard</option><option>Supplier pickup</option>
+        </select>
+      </div>
+      <div class="fl"><label>Status</label>
+        <select id="po-status" onchange="poField('status',this.value)">
+          <option>Draft</option><option>Sent</option><option>Confirmed</option><option>Received</option>
+        </select>
+      </div>
+    </div>
+    <div class="fl"><label>Delivery address</label><input type="text" id="po-address" placeholder="82 Denny Hulme Drive, Mount Maunganui" oninput="poField('deliverAddress',this.value)"></div>
+    <div class="g2">
+      <div class="fl"><label>Job reference</label><input type="text" id="po-jobref" placeholder="Smith — Mt Maunganui" oninput="poField('jobRef',this.value)"></div>
+      <div class="fl"><label>Ordered by</label><input type="text" id="po-by" placeholder="Name" oninput="poField('orderedBy',this.value)"></div>
+    </div>
+
+    <div class="sec">Items</div>
+    <div class="chips">
+      <button class="chip dk" onclick="poBuildFromPlan()">Build from roof plan</button>
+      <label class="chip" style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="po-fixings" checked style="margin:0;width:auto"> incl. fixings</label>
+      <button class="chip" onclick="poClearLines()">Clear items</button>
+    </div>
+    <div class="lines" id="po-lines"></div>
+    <div class="po-row" style="margin-top:8px">
+      <select id="po-add" style="flex:1;padding:9px 11px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);outline:none;-webkit-appearance:none"></select>
+      <button class="btn dk" onclick="poAddSelected()">+ Add</button>
+    </div>
+    <button class="btn" style="width:100%;margin-top:6px" onclick="poAddCustom()">+ Custom item</button>
+
+    <div class="po-sum">
+      <div class="po-sum-r"><span class="po-sum-l">Items</span><span class="po-sum-v" id="po-nitems">0</span></div>
+      <div class="po-sum-r"><span class="po-sum-l">Subtotal (excl GST)</span><span class="po-sum-v" id="po-sub">$0.00</span></div>
+      <div class="po-sum-r"><span class="po-sum-l">GST 15%</span><span class="po-sum-v" id="po-gst">$0.00</span></div>
+      <div class="po-sum-r big"><span class="po-sum-l">Total</span><span class="po-sum-v" id="po-total">$0.00</span></div>
+    </div>
+
+    <div class="fl" style="margin-top:14px"><label>Notes for supplier</label><textarea id="po-notes" placeholder="Colour, delivery window, site contact..." oninput="poField('notes',this.value)"></textarea></div>
+
+    <div class="po-acts">
+      <button class="btn dk" onclick="poSave()">Save</button>
+      <button class="btn" onclick="poPrint()">PDF / Print</button>
+      <button class="btn" onclick="poEmail()">Email</button>
+      <button class="btn" onclick="poExportText()">Text</button>
+      <button class="btn" onclick="poShare()">Share</button>
+    </div>
+  </div>
 </div>
 
 <div class="sp" id="sketchPage">
@@ -275,8 +409,52 @@ input,select,button,textarea{font-family:var(--sans);font-size:14px}
     <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Google Maps key — needed to fetch satellite. Upload works without a key.</div>
     <div class="kr"><input type="text" id="gki" placeholder="AIza..."></div>
     <button class="btn dk" style="width:100%" onclick="saveKeys()">Save keys</button>
+    <div class="sec" style="margin-top:18px">Your company (on purchase orders)</div>
+    <div class="fl"><label>Company name</label><input type="text" id="co-name" placeholder="Onsite Spouting"></div>
+    <div class="fl"><label>Address</label><input type="text" id="co-address" placeholder="Street, suburb, city"></div>
+    <div class="g2">
+      <div class="fl"><label>Phone</label><input type="tel" id="co-phone" placeholder="+64 21 000 0000"></div>
+      <div class="fl"><label>Email</label><input type="email" id="co-email" placeholder="office@example.co.nz"></div>
+    </div>
+    <div class="g2">
+      <div class="fl"><label>GST number</label><input type="text" id="co-gst" placeholder="000-000-000"></div>
+      <div class="fl"><label>Yard address</label><input type="text" id="co-yard" placeholder="Delivery to yard"></div>
+    </div>
+    <button class="btn dk" style="width:100%" onclick="saveCompany()">Save company details</button>
   </div>
 </div>
+
+<div class="modal" id="sm">
+  <div class="mb">
+    <div class="mh">Suppliers <button class="btn sm" onclick="document.getElementById('sm').classList.remove('on')">X</button></div>
+    <div id="sup-list"></div>
+    <div class="sec">Add / edit supplier</div>
+    <input type="hidden" id="sup-id">
+    <div class="fl"><label>Name</label><input type="text" id="sup-name" placeholder="Supplier name"></div>
+    <div class="g2">
+      <div class="fl"><label>Contact</label><input type="text" id="sup-contact" placeholder="Rep name"></div>
+      <div class="fl"><label>Account no.</label><input type="text" id="sup-account" placeholder="ONS001"></div>
+    </div>
+    <div class="g2">
+      <div class="fl"><label>Phone</label><input type="tel" id="sup-phone" placeholder="+64 7 000 0000"></div>
+      <div class="fl"><label>Email</label><input type="email" id="sup-email" placeholder="orders@supplier.co.nz"></div>
+    </div>
+    <div class="fl"><label>Address</label><input type="text" id="sup-address" placeholder="Branch address"></div>
+    <div class="po-row">
+      <button class="btn dk" style="flex:1" onclick="supSave()">Save supplier</button>
+      <button class="btn" onclick="supClearForm()">Clear</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="hm">
+  <div class="mb">
+    <div class="mh">Saved orders <button class="btn sm" onclick="document.getElementById('hm').classList.remove('on')">X</button></div>
+    <div id="hist-list"></div>
+  </div>
+</div>
+
+<div id="poPrintArea"></div>
 
 <script>
 // ── STATE ─────────────────────────────────────────────────────
@@ -350,7 +528,7 @@ ppOrder.addEventListener('keydown', function(e){ if(e.key==='Enter'){e.preventDe
 
 // ── TABS ─────────────────────────────────────────────────────
 function showTab(n) {
-  ['c','s'].forEach(function(x){
+  ['c','s','p'].forEach(function(x){
     document.getElementById('t-'+x).classList.toggle('on',x===n);
     if(x!=='s') document.getElementById('pg-'+x).classList.toggle('on',x===n);
   });
@@ -362,6 +540,7 @@ function showTab(n) {
     document.getElementById('pages').style.display='';
     document.getElementById('sketchPage').classList.remove('on');
   }
+  if(n==='p') poSyncFromJob();
 }
 
 function saveKeys(){
@@ -1338,6 +1517,668 @@ function closeAc(){
 document.addEventListener('click', function(e){
   if(!e.target.closest('.ac-wrap')) closeAc();
 });
+
+// ══ PURCHASE ORDERS ═══════════════════════════════════════════
+var GST_RATE = 0.15;
+
+var PO_CATALOG = [
+  {code:'SPT-CONT', desc:'Continuous spouting — run to measure', unit:'m',  cat:'Spouting', colour:true},
+  {code:'SPT-BOX125', desc:'125 box gutter', unit:'m',  cat:'Spouting', colour:true},
+  {code:'SPT-INT',  desc:'Internal corner', unit:'ea', cat:'Spouting', colour:true},
+  {code:'SPT-EXT',  desc:'External corner', unit:'ea', cat:'Spouting', colour:true},
+  {code:'SPT-STOP', desc:'Stop end', unit:'ea', cat:'Spouting', colour:true},
+  {code:'SPT-OUT',  desc:'Gutter outlet / dropper', unit:'ea', cat:'Spouting', colour:true},
+  {code:'SPT-BRK',  desc:'Gutter bracket', unit:'ea', cat:'Spouting'},
+  {code:'SPT-JOIN', desc:'Gutter joiner', unit:'ea', cat:'Spouting', colour:true},
+  {code:'FAS-48',   desc:'Fascia 4.8m length', unit:'ea', cat:'Fascia', colour:true},
+  {code:'FAS-55',   desc:'Fascia 5.5m length', unit:'ea', cat:'Fascia', colour:true},
+  {code:'FAS-70',   desc:'Fascia 7.0m length', unit:'ea', cat:'Fascia', colour:true},
+  {code:'FAS-M',    desc:'Fascia — cut to length', unit:'m', cat:'Fascia', colour:true},
+  {code:'FAS-BRK',  desc:'Fascia bracket', unit:'ea', cat:'Fascia'},
+  {code:'FAS-JOIN', desc:'Fascia joiner', unit:'ea', cat:'Fascia', colour:true},
+  {code:'DP-80R',   desc:'Downpipe 80mm round × 3.0m', unit:'ea', cat:'Downpipe', colour:true},
+  {code:'DP-65S',   desc:'Downpipe 65×65 square × 3.0m', unit:'ea', cat:'Downpipe', colour:true},
+  {code:'DP-BRK',   desc:'Downpipe bracket', unit:'ea', cat:'Downpipe', colour:true},
+  {code:'DP-BEND',  desc:'Downpipe bend', unit:'ea', cat:'Downpipe', colour:true},
+  {code:'DP-SHOE',  desc:'Downpipe shoe', unit:'ea', cat:'Downpipe', colour:true},
+  {code:'DP-CONN',  desc:'Downpipe connector', unit:'ea', cat:'Downpipe', colour:true},
+  {code:'FIX-RIV',  desc:'Rivets — pkt 100', unit:'pkt', cat:'Fixings'},
+  {code:'FIX-SCR',  desc:'Screws — pkt 100', unit:'pkt', cat:'Fixings'},
+  {code:'FIX-SIL',  desc:'Gutter sealant', unit:'ea', cat:'Fixings'},
+  {code:'FIX-PNT',  desc:'Touch-up paint', unit:'ea', cat:'Fixings', colour:true},
+  {code:'MISC',     desc:'Miscellaneous', unit:'ea', cat:'Other'}
+];
+
+function poRead(key,fallback){
+  try{ var v=JSON.parse(localStorage.getItem(key)); return (v===null||v===undefined)?fallback:v; }
+  catch(e){ return fallback; }
+}
+function poWrite(key,val){
+  try{ localStorage.setItem(key,JSON.stringify(val)); return true; }
+  catch(e){ setSt('Storage full — could not save','r'); return false; }
+}
+
+var poSuppliers = poRead('op_suppliers',[]);
+var poPriceBook = poRead('op_prices',{});
+var poHistory   = poRead('op_pos',[]);
+var poCompany   = poRead('op_company',{name:'Onsite Spouting',address:'',phone:'',email:'',gst:'',yard:''});
+var po = null;
+
+function esc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function money(n){
+  var v=(isFinite(n)?n:0).toFixed(2);
+  return '$'+v.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+}
+function fval(id){ var el=document.getElementById(id); return el?el.value.trim():''; }
+// Ceil that ignores float dust — 27.6/0.6 must give 46 lengths, not 47
+function ceilQty(n){ return Math.ceil(Math.round(n*1e6)/1e6); }
+function catItem(code){
+  for(var i=0;i<PO_CATALOG.length;i++) if(PO_CATALOG[i].code===code) return PO_CATALOG[i];
+  return null;
+}
+
+// ── PO NUMBER ─────────────────────────────────────────────────
+function poPeekNumber(){
+  var seq=parseInt(localStorage.getItem('op_po_seq')||'0',10)+1;
+  var yr=new Date().getFullYear().toString().slice(-2);
+  return 'PO-'+yr+'-'+('000'+seq).slice(-4);
+}
+function poCommitNumber(num){
+  var m=/^PO-\d{2}-(\d+)$/.exec(num||'');
+  if(!m) return;
+  var seq=parseInt(m[1],10);
+  if(seq>parseInt(localStorage.getItem('op_po_seq')||'0',10)) localStorage.setItem('op_po_seq',String(seq));
+}
+
+// ── CURRENT PO ────────────────────────────────────────────────
+function poNew(confirmFirst){
+  if(confirmFirst && po && po.lines.length && !confirm('Start a new purchase order? Unsaved changes will be lost.')) return;
+  po={
+    id:'po_'+Date.now(),
+    number:poPeekNumber(),
+    date:new Date().toISOString().split('T')[0],
+    required:'',
+    supplierId:'',
+    deliverTo:'Job site',
+    deliverAddress:fval('address'),
+    jobRef:poJobRef(),
+    orderedBy:po?po.orderedBy:'',
+    status:'Draft',
+    notes:'',
+    lines:[]
+  };
+  poRender();
+}
+
+function poJobRef(){
+  var name=(fval('fname')+' '+fval('lname')).trim();
+  var addr=fval('address').split(',')[0].trim();
+  return [name,addr].filter(Boolean).join(' — ');
+}
+
+// Pull job details across when the tab is opened, without clobbering edits
+function poSyncFromJob(){
+  if(!po) poNew(false);
+  if(!po.jobRef) { po.jobRef=poJobRef(); document.getElementById('po-jobref').value=po.jobRef; }
+  if(!po.deliverAddress && po.deliverTo==='Job site'){
+    po.deliverAddress=fval('address');
+    document.getElementById('po-address').value=po.deliverAddress;
+  }
+  poRenderMeta();
+}
+
+function poField(k,v){ if(!po) return; po[k]=v; poRenderMeta(); }
+
+function poSetSupplier(id){
+  if(!po) return;
+  po.supplierId=id;
+  var s=poSupplier(id);
+  if(s && po.deliverTo==='Supplier pickup'){
+    po.deliverAddress=s.address||'';
+    document.getElementById('po-address').value=po.deliverAddress;
+  }
+  poRenderMeta();
+}
+function poSupplier(id){
+  for(var i=0;i<poSuppliers.length;i++) if(poSuppliers[i].id===id) return poSuppliers[i];
+  return null;
+}
+function poSetDeliverTo(v){
+  if(!po) return;
+  po.deliverTo=v;
+  if(v==='Job site') po.deliverAddress=fval('address');
+  else if(v==='Yard') po.deliverAddress=poCompany.yard||poCompany.address||'';
+  else { var s=poSupplier(po.supplierId); po.deliverAddress=s?(s.address||''):''; }
+  document.getElementById('po-address').value=po.deliverAddress;
+  poRenderMeta();
+}
+
+// ── LINES ─────────────────────────────────────────────────────
+function poAddLine(code,qty,descOverride,auto){
+  var c=catItem(code);
+  var desc=descOverride||(c?c.desc:code);
+  po.lines.push({
+    code:code,
+    desc:desc,
+    unit:c?c.unit:'ea',
+    qty:qty!==undefined&&qty!==null?qty:1,
+    price:poPriceBook[code]!==undefined?poPriceBook[code]:0,
+    auto:!!auto
+  });
+}
+
+function poAddSelected(){
+  if(!po) poNew(false);
+  var code=document.getElementById('po-add').value;
+  if(!code) return;
+  var c=catItem(code);
+  poAddLine(code,1,poColourDesc(c),false);
+  poRenderLines();
+  var inputs=document.querySelectorAll('#po-lines .ln');
+  if(inputs.length){
+    inputs[inputs.length-1].scrollIntoView({block:'nearest'});
+    var q=inputs[inputs.length-1].querySelector('.ln-qty');
+    if(q){ q.focus(); q.select(); }
+  }
+}
+
+function poAddCustom(){
+  if(!po) poNew(false);
+  var desc=prompt('Item description');
+  if(!desc) return;
+  po.lines.push({code:'MISC',desc:desc,unit:'ea',qty:1,price:0,auto:false});
+  poRenderLines();
+}
+
+function poRemoveLine(i){
+  if(!po) return;
+  po.lines.splice(i,1);
+  poRenderLines();
+}
+
+function poLineField(i,k,v){
+  if(!po||!po.lines[i]) return;
+  if(k==='qty'||k==='price'){
+    var n=parseFloat(v);
+    po.lines[i][k]=isNaN(n)?0:n;
+    if(k==='price' && po.lines[i].code!=='MISC'){
+      poPriceBook[po.lines[i].code]=po.lines[i][k];
+      poWrite('op_prices',poPriceBook);
+    }
+  } else {
+    po.lines[i][k]=v;
+  }
+  var el=document.getElementById('ln-tot-'+i);
+  if(el) el.textContent=money(po.lines[i].qty*po.lines[i].price);
+  poRenderTotals();
+}
+
+function poClearLines(){
+  if(!po||!po.lines.length) return;
+  if(!confirm('Remove all '+po.lines.length+' items?')) return;
+  po.lines=[];
+  poRenderLines();
+}
+
+function poColourDesc(c){
+  if(!c) return '';
+  var colour=fval('gutcolour');
+  return (c.colour&&colour&&colour!=='Other')? c.desc+' — '+colour : c.desc;
+}
+
+// ── BUILD FROM ROOF PLAN ──────────────────────────────────────
+function poBuildFromPlan(){
+  if(!po) poNew(false);
+  var gutterM=0, gutterRuns=0;
+  gutters.forEach(function(r){ if(r.total){ gutterM+=r.total; gutterRuns++; } });
+  var n48=0,n55=0,n70=0,fasciaM=0,fasciaOrderM=0;
+  fasciaRuns.forEach(function(r){
+    if(r.actual) fasciaM+=r.actual;
+    if(r.orderParsed){ n48+=r.orderParsed.n48; n55+=r.orderParsed.n55; n70+=r.orderParsed.n70; fasciaOrderM+=r.orderParsed.total; }
+  });
+  var dp=parseInt(document.getElementById('downpipes').value,10)||0;
+
+  if(!gutterM && !fasciaM && !dp){
+    setSt('Nothing on the roof plan yet','r');
+    alert('No measurements yet. Draw gutter or fascia runs on the Roof Plan tab, or set a downpipe count on the Job tab.');
+    return;
+  }
+
+  // Replace previously generated lines, keep anything hand-entered or edited
+  po.lines=po.lines.filter(function(l){ return !l.auto; });
+
+  var jobtype=fval('jobtype');
+  var isBox=/box gutter/i.test(jobtype);
+  var incFixings=document.getElementById('po-fixings').checked;
+
+  if(gutterM>0){
+    var gCode=isBox?'SPT-BOX125':'SPT-CONT';
+    poAddLine(gCode,ceilQty(gutterM),poColourDesc(catItem(gCode)),true);
+  }
+  if(n48) poAddLine('FAS-48',n48,poColourDesc(catItem('FAS-48')),true);
+  if(n55) poAddLine('FAS-55',n55,poColourDesc(catItem('FAS-55')),true);
+  if(n70) poAddLine('FAS-70',n70,poColourDesc(catItem('FAS-70')),true);
+  if(!n48 && !n55 && !n70 && fasciaM>0) poAddLine('FAS-M',ceilQty(fasciaM),poColourDesc(catItem('FAS-M')),true);
+  if(dp>0) poAddLine('DP-80R',dp,poColourDesc(catItem('DP-80R')),true);
+
+  if(incFixings){
+    if(gutterM>0){
+      poAddLine('SPT-BRK',ceilQty(gutterM/0.6),null,true);   // brackets at 600mm centres
+      if(gutterRuns>0) poAddLine('SPT-STOP',gutterRuns*2,poColourDesc(catItem('SPT-STOP')),true);
+      poAddLine('FIX-RIV',Math.max(1,ceilQty(gutterM/30)),null,true);
+      poAddLine('FIX-SIL',Math.max(1,ceilQty(gutterM/40)),null,true);
+    }
+    if(dp>0){
+      poAddLine('SPT-OUT',dp,poColourDesc(catItem('SPT-OUT')),true);
+      poAddLine('DP-BRK',dp*2,poColourDesc(catItem('DP-BRK')),true);
+      poAddLine('DP-BEND',dp*2,poColourDesc(catItem('DP-BEND')),true);
+      poAddLine('DP-SHOE',dp,poColourDesc(catItem('DP-SHOE')),true);
+    }
+  }
+
+  poRenderLines();
+  var bits=[];
+  if(gutterM) bits.push(gutterM.toFixed(1)+'m gutter');
+  if(fasciaOrderM) bits.push(fasciaOrderM.toFixed(1)+'m fascia');
+  else if(fasciaM) bits.push(fasciaM.toFixed(1)+'m fascia');
+  if(dp) bits.push(dp+' downpipe'+(dp!==1?'s':''));
+  setSt('Order built — '+bits.join(', '),'g');
+}
+
+// ── RENDER ────────────────────────────────────────────────────
+function poRender(){
+  if(!po) return;
+  document.getElementById('po-date').value=po.date||'';
+  document.getElementById('po-required').value=po.required||'';
+  document.getElementById('po-deliverto').value=po.deliverTo||'Job site';
+  document.getElementById('po-status').value=po.status||'Draft';
+  document.getElementById('po-address').value=po.deliverAddress||'';
+  document.getElementById('po-jobref').value=po.jobRef||'';
+  document.getElementById('po-by').value=po.orderedBy||'';
+  document.getElementById('po-notes').value=po.notes||'';
+  poRenderSupplierSelect();
+  poRenderCatalogSelect();
+  poRenderLines();
+}
+
+function poRenderSupplierSelect(){
+  var sel=document.getElementById('po-supplier');
+  var html='<option value="">— Select supplier —</option>';
+  poSuppliers.forEach(function(s){
+    html+='<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>';
+  });
+  sel.innerHTML=html;
+  sel.value=po?(po.supplierId||''):'';
+}
+
+function poRenderCatalogSelect(){
+  var sel=document.getElementById('po-add');
+  if(sel.options.length) return;
+  var cats=[],html='';
+  PO_CATALOG.forEach(function(c){ if(cats.indexOf(c.cat)<0) cats.push(c.cat); });
+  cats.forEach(function(cat){
+    html+='<optgroup label="'+esc(cat)+'">';
+    PO_CATALOG.forEach(function(c){
+      if(c.cat===cat) html+='<option value="'+esc(c.code)+'">'+esc(c.desc)+'</option>';
+    });
+    html+='</optgroup>';
+  });
+  sel.innerHTML=html;
+}
+
+function poRenderLines(){
+  var box=document.getElementById('po-lines');
+  if(!po||!po.lines.length){
+    box.innerHTML='<div class="ln-empty">No items yet — build from the roof plan or add below.</div>';
+    poRenderTotals();
+    return;
+  }
+  var html='';
+  po.lines.forEach(function(l,i){
+    html+='<div class="ln">'
+      +'<div class="ln-top">'
+        +'<div style="flex:1;min-width:0">'
+          +'<input class="ln-desc" value="'+esc(l.desc)+'" oninput="poLineField('+i+',\'desc\',this.value)">'
+          +'<div class="ln-code">'+esc(l.code)+(l.auto?' · from plan':'')+'</div>'
+        +'</div>'
+        +'<button class="ln-del" onclick="poRemoveLine('+i+')" aria-label="Remove item">✕</button>'
+      +'</div>'
+      +'<div class="ln-grid">'
+        +'<div class="ln-f"><label>Qty</label><input class="ln-qty" type="number" inputmode="decimal" min="0" step="any" value="'+esc(l.qty)+'" oninput="poLineField('+i+',\'qty\',this.value)"></div>'
+        +'<div class="ln-f"><label>Unit</label><select onchange="poLineField('+i+',\'unit\',this.value)">'
+          +['ea','m','pkt','box','lm','kg'].map(function(u){return '<option'+(u===l.unit?' selected':'')+'>'+u+'</option>';}).join('')
+        +'</select></div>'
+        +'<div class="ln-f"><label>Unit price</label><input type="number" inputmode="decimal" min="0" step="0.01" value="'+esc(l.price)+'" oninput="poLineField('+i+',\'price\',this.value)"></div>'
+        +'<div class="ln-tot" id="ln-tot-'+i+'">'+money(l.qty*l.price)+'</div>'
+      +'</div>'
+    +'</div>';
+  });
+  box.innerHTML=html;
+  poRenderTotals();
+}
+
+function poTotals(){
+  var sub=0,items=0;
+  if(po) po.lines.forEach(function(l){ sub+=(l.qty||0)*(l.price||0); items+=(l.qty||0); });
+  var gst=sub*GST_RATE;
+  return {sub:sub,gst:gst,total:sub+gst,items:items,count:po?po.lines.length:0};
+}
+
+function poRenderTotals(){
+  var t=poTotals();
+  document.getElementById('po-nitems').textContent=t.count+(t.count===1?' line':' lines');
+  document.getElementById('po-sub').textContent=money(t.sub);
+  document.getElementById('po-gst').textContent=money(t.gst);
+  document.getElementById('po-total').textContent=money(t.total);
+  poRenderMeta();
+}
+
+function poRenderMeta(){
+  if(!po) return;
+  var t=poTotals();
+  var s=poSupplier(po.supplierId);
+  document.getElementById('po-no').textContent=po.number;
+  document.getElementById('po-meta').textContent=
+    (po.status||'Draft')+' · '+(s?s.name:'no supplier')+' · '+t.count+' line'+(t.count!==1?'s':'')+' · '+money(t.total);
+  document.getElementById('po-count').textContent=poHistory.length?'('+poHistory.length+')':'';
+}
+
+// ── SAVE / HISTORY ────────────────────────────────────────────
+function poSave(){
+  if(!po) return;
+  if(!po.lines.length){ alert('Add at least one item before saving.'); return; }
+  po.savedAt=new Date().toISOString();
+  var idx=-1;
+  for(var i=0;i<poHistory.length;i++) if(poHistory[i].id===po.id) idx=i;
+  var copy=JSON.parse(JSON.stringify(po));
+  if(idx>=0) poHistory[idx]=copy; else poHistory.unshift(copy);
+  if(poWrite('op_pos',poHistory)){
+    poCommitNumber(po.number);
+    setSt('Saved '+po.number,'g');
+    alert('Saved '+po.number+' — '+money(poTotals().total)+' incl GST');
+  }
+  poRenderMeta();
+}
+
+function poOpenHistory(){
+  poRenderHistory();
+  document.getElementById('hm').classList.add('on');
+}
+
+function poRenderHistory(){
+  var box=document.getElementById('hist-list');
+  if(!poHistory.length){ box.innerHTML='<div class="lst-empty">No saved orders yet.</div>'; return; }
+  var html='';
+  poHistory.forEach(function(p,i){
+    var s=poSupplier(p.supplierId);
+    var sub=0; p.lines.forEach(function(l){ sub+=(l.qty||0)*(l.price||0); });
+    var cls=p.status==='Received'?'recv':(p.status==='Draft'?'':'sent');
+    html+='<div class="lst-item">'
+      +'<div style="min-width:0">'
+        +'<div class="lst-main">'+esc(p.number)+' <span class="badge '+cls+'">'+esc(p.status||'Draft')+'</span></div>'
+        +'<div class="lst-sub">'+esc(p.date||'')+' · '+esc(s?s.name:'no supplier')+' · '+money(sub*(1+GST_RATE))+'</div>'
+        +'<div class="lst-sub">'+esc(p.jobRef||'')+'</div>'
+      +'</div>'
+      +'<div class="po-row">'
+        +'<button class="btn sm" onclick="poOpen('+i+')">Open</button>'
+        +'<button class="btn sm" onclick="poDuplicate('+i+')">Copy</button>'
+        +'<button class="btn sm" onclick="poDelete('+i+')" style="color:var(--red)">Del</button>'
+      +'</div>'
+    +'</div>';
+  });
+  box.innerHTML=html;
+}
+
+function poOpen(i){
+  var p=poHistory[i];
+  if(!p) return;
+  po=JSON.parse(JSON.stringify(p));
+  document.getElementById('hm').classList.remove('on');
+  poRender();
+  showTab('p');
+  setSt('Opened '+po.number,'g');
+}
+
+function poDuplicate(i){
+  var p=poHistory[i];
+  if(!p) return;
+  po=JSON.parse(JSON.stringify(p));
+  po.id='po_'+Date.now();
+  po.number=poPeekNumber();
+  po.date=new Date().toISOString().split('T')[0];
+  po.status='Draft';
+  delete po.savedAt;
+  document.getElementById('hm').classList.remove('on');
+  poRender();
+  showTab('p');
+}
+
+function poDelete(i){
+  var p=poHistory[i];
+  if(!p || !confirm('Delete '+p.number+'?')) return;
+  poHistory.splice(i,1);
+  poWrite('op_pos',poHistory);
+  poRenderHistory();
+  poRenderMeta();
+}
+
+// ── SUPPLIERS ─────────────────────────────────────────────────
+function poOpenSuppliers(){
+  supRenderList();
+  supClearForm();
+  document.getElementById('sm').classList.add('on');
+}
+
+function supRenderList(){
+  var box=document.getElementById('sup-list');
+  if(!poSuppliers.length){ box.innerHTML='<div class="lst-empty">No suppliers yet — add one below.</div>'; return; }
+  var html='';
+  poSuppliers.forEach(function(s,i){
+    html+='<div class="lst-item">'
+      +'<div style="min-width:0"><div class="lst-main">'+esc(s.name)+'</div>'
+      +'<div class="lst-sub">'+esc([s.contact,s.phone,s.email].filter(Boolean).join(' · ')||'no contact details')+'</div></div>'
+      +'<div class="po-row">'
+        +'<button class="btn sm" onclick="supEdit('+i+')">Edit</button>'
+        +'<button class="btn sm" onclick="supDelete('+i+')" style="color:var(--red)">Del</button>'
+      +'</div></div>';
+  });
+  box.innerHTML=html;
+}
+
+function supClearForm(){
+  ['sup-id','sup-name','sup-contact','sup-account','sup-phone','sup-email','sup-address']
+    .forEach(function(id){ document.getElementById(id).value=''; });
+}
+
+function supEdit(i){
+  var s=poSuppliers[i];
+  if(!s) return;
+  document.getElementById('sup-id').value=s.id;
+  document.getElementById('sup-name').value=s.name||'';
+  document.getElementById('sup-contact').value=s.contact||'';
+  document.getElementById('sup-account').value=s.account||'';
+  document.getElementById('sup-phone').value=s.phone||'';
+  document.getElementById('sup-email').value=s.email||'';
+  document.getElementById('sup-address').value=s.address||'';
+}
+
+function supSave(){
+  var name=fval('sup-name');
+  if(!name){ alert('Supplier name is required.'); return; }
+  var id=fval('sup-id');
+  var rec={
+    id:id||('sup_'+Date.now()),
+    name:name,
+    contact:fval('sup-contact'),
+    account:fval('sup-account'),
+    phone:fval('sup-phone'),
+    email:fval('sup-email'),
+    address:fval('sup-address')
+  };
+  var idx=-1;
+  for(var i=0;i<poSuppliers.length;i++) if(poSuppliers[i].id===rec.id) idx=i;
+  if(idx>=0) poSuppliers[idx]=rec; else poSuppliers.push(rec);
+  poWrite('op_suppliers',poSuppliers);
+  supRenderList();
+  supClearForm();
+  poRenderSupplierSelect();
+  if(po && !po.supplierId){ po.supplierId=rec.id; document.getElementById('po-supplier').value=rec.id; }
+  poRenderMeta();
+}
+
+function supDelete(i){
+  var s=poSuppliers[i];
+  if(!s || !confirm('Delete '+s.name+'?')) return;
+  poSuppliers.splice(i,1);
+  poWrite('op_suppliers',poSuppliers);
+  supRenderList();
+  poRenderSupplierSelect();
+}
+
+function saveCompany(){
+  poCompany={
+    name:fval('co-name')||'Onsite Spouting',
+    address:fval('co-address'),
+    phone:fval('co-phone'),
+    email:fval('co-email'),
+    gst:fval('co-gst'),
+    yard:fval('co-yard')
+  };
+  poWrite('op_company',poCompany);
+  document.getElementById('km').classList.remove('on');
+  setSt('Company details saved','g');
+}
+
+// ── OUTPUT ────────────────────────────────────────────────────
+function poDocText(){
+  if(!po) return '';
+  var s=poSupplier(po.supplierId), t=poTotals();
+  var rule=Array(45).join('─');
+  var lines=po.lines.map(function(l){
+    var qty=(l.qty||0)+' '+l.unit;
+    return '  '+l.desc+'\n    '+qty+' @ '+money(l.price)+' = '+money((l.qty||0)*(l.price||0));
+  }).join('\n');
+  return 'PURCHASE ORDER  '+po.number+'\n'+rule
+    +'\n'+(poCompany.name||'Onsite Spouting')
+    +(poCompany.address?'\n'+poCompany.address:'')
+    +(poCompany.phone?'\n'+poCompany.phone:'')
+    +(poCompany.email?'\n'+poCompany.email:'')
+    +(poCompany.gst?'\nGST: '+poCompany.gst:'')
+    +'\n\nSUPPLIER\n'+rule
+    +'\n'+(s?s.name:'—')
+    +(s&&s.contact?'\nAttn: '+s.contact:'')
+    +(s&&s.account?'\nAccount: '+s.account:'')
+    +(s&&s.email?'\nEmail: '+s.email:'')
+    +(s&&s.phone?'\nPhone: '+s.phone:'')
+    +'\n\nORDER\n'+rule
+    +'\nOrder date: '+(po.date||'—')
+    +'\nRequired by: '+(po.required||'—')
+    +'\nDeliver to: '+(po.deliverTo||'—')
+    +'\nAddress: '+(po.deliverAddress||'—')
+    +'\nJob ref: '+(po.jobRef||'—')
+    +'\nOrdered by: '+(po.orderedBy||'—')
+    +'\n\nITEMS\n'+rule
+    +'\n'+(lines||'  None')
+    +'\n\nTOTALS\n'+rule
+    +'\nSubtotal (excl GST): '+money(t.sub)
+    +'\nGST 15%: '+money(t.gst)
+    +'\nTOTAL: '+money(t.total)
+    +(po.notes?'\n\nNOTES\n'+rule+'\n'+po.notes:'');
+}
+
+function poDocHtml(){
+  var s=poSupplier(po.supplierId), t=poTotals();
+  var rows=po.lines.map(function(l){
+    return '<tr><td>'+esc(l.desc)+'<br><span class="pd-mono" style="font-size:8pt;color:#666">'+esc(l.code)+'</span></td>'
+      +'<td class="num">'+esc(l.qty)+' '+esc(l.unit)+'</td>'
+      +'<td class="num">'+money(l.price)+'</td>'
+      +'<td class="num">'+money((l.qty||0)*(l.price||0))+'</td></tr>';
+  }).join('');
+  return ''
+    +'<div class="pd-hd">'
+      +'<div><div class="pd-t">PURCHASE ORDER</div>'
+        +'<div class="pd-mono" style="font-size:11pt;margin-top:3px">'+esc(po.number)+'</div></div>'
+      +'<div class="pd-sm" style="text-align:right">'
+        +'<strong>'+esc(poCompany.name||'Onsite Spouting')+'</strong>'
+        +(poCompany.address?'<br>'+esc(poCompany.address):'')
+        +(poCompany.phone?'<br>'+esc(poCompany.phone):'')
+        +(poCompany.email?'<br>'+esc(poCompany.email):'')
+        +(poCompany.gst?'<br>GST '+esc(poCompany.gst):'')
+      +'</div>'
+    +'</div>'
+    +'<div class="pd-cols">'
+      +'<div class="pd-col"><div class="pd-lbl">Supplier</div><div class="pd-sm">'
+        +'<strong>'+esc(s?s.name:'—')+'</strong>'
+        +(s&&s.contact?'<br>Attn: '+esc(s.contact):'')
+        +(s&&s.account?'<br>Account '+esc(s.account):'')
+        +(s&&s.address?'<br>'+esc(s.address):'')
+        +(s&&s.phone?'<br>'+esc(s.phone):'')
+        +(s&&s.email?'<br>'+esc(s.email):'')
+      +'</div></div>'
+      +'<div class="pd-col"><div class="pd-lbl">Deliver to — '+esc(po.deliverTo||'')+'</div><div class="pd-sm">'
+        +esc(po.deliverAddress||'—')
+        +'<br><br><span class="pd-mono">Order date&nbsp; '+esc(po.date||'—')+'</span>'
+        +'<br><span class="pd-mono">Required by '+esc(po.required||'—')+'</span>'
+      +'</div></div>'
+      +'<div class="pd-col"><div class="pd-lbl">Job</div><div class="pd-sm">'
+        +esc(po.jobRef||'—')
+        +(po.orderedBy?'<br><br>Ordered by '+esc(po.orderedBy):'')
+        +'<br>Status: '+esc(po.status||'Draft')
+      +'</div></div>'
+    +'</div>'
+    +'<table><thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr></thead>'
+    +'<tbody>'+(rows||'<tr><td colspan="4">No items</td></tr>')+'</tbody></table>'
+    +'<div class="pd-tot">'
+      +'<div><span>Subtotal (excl GST)</span><span>'+money(t.sub)+'</span></div>'
+      +'<div><span>GST 15%</span><span>'+money(t.gst)+'</span></div>'
+      +'<div class="grand"><span>Total</span><span>'+money(t.total)+'</span></div>'
+    +'</div>'
+    +(po.notes?'<div class="pd-notes"><div class="pd-lbl">Notes</div>'+esc(po.notes).replace(/\n/g,'<br>')+'</div>':'')
+    +'<div class="pd-foot">'+esc(po.number)+' · generated by onsite·planner · '+new Date().toLocaleDateString()+'</div>';
+}
+
+function poPrint(){
+  if(!po||!po.lines.length){ alert('Add at least one item first.'); return; }
+  document.getElementById('poPrintArea').innerHTML=poDocHtml();
+  window.print();
+}
+
+function poExportText(){
+  if(!po){ return; }
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([poDocText()],{type:'text/plain'}));
+  a.download=po.number+'.txt';
+  a.click();
+}
+
+function poEmail(){
+  if(!po){ return; }
+  var s=poSupplier(po.supplierId);
+  var subject='Purchase Order '+po.number+(po.jobRef?' — '+po.jobRef:'');
+  var href='mailto:'+encodeURIComponent(s&&s.email?s.email:'')
+    +'?subject='+encodeURIComponent(subject)
+    +'&body='+encodeURIComponent(poDocText());
+  window.location.href=href;
+}
+
+function poShare(){
+  if(!po){ return; }
+  var text=poDocText();
+  if(navigator.share) navigator.share({title:'Purchase Order '+po.number,text:text});
+  else if(navigator.clipboard) navigator.clipboard.writeText(text).then(function(){ setSt('Order copied','g'); });
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+(function poInit(){
+  ['co-name','co-address','co-phone','co-email','co-gst','co-yard'].forEach(function(id){
+    var k=id.slice(3);
+    document.getElementById(id).value=poCompany[k]||'';
+  });
+  poNew(false);
+})();
 </script>
 </body>
 </html>
