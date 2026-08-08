@@ -95,7 +95,7 @@ input,select,button,textarea{font-family:var(--sans);font-size:14px}
 .ln{border-bottom:1px solid var(--border);padding:9px 10px}
 .ln:last-child{border-bottom:none}
 .ln-top{display:flex;gap:6px;align-items:flex-start;margin-bottom:7px}
-.ln-desc{flex:1;min-width:0;border:none;background:none;font-size:13px;font-weight:500;color:var(--text);outline:none;padding:1px 0}
+.ln-desc{width:100%;min-width:0;border:none;background:none;font-size:13px;font-weight:500;color:var(--text);outline:none;padding:1px 0}
 .ln-code{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.04em}
 .ln-del{border:none;background:none;color:var(--red);font-size:15px;line-height:1;cursor:pointer;padding:0 2px;flex-shrink:0}
 .ln-grid{display:grid;grid-template-columns:1fr 1fr 1.1fr auto;gap:6px;align-items:end}
@@ -133,6 +133,9 @@ input,select,button,textarea{font-family:var(--sans);font-size:14px}
 .rcpt-s{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rcpt-a{font-family:var(--mono);font-size:13px;font-weight:500;white-space:nowrap}
 .rcpt-view{width:100%;max-height:44vh;object-fit:contain;border:1px solid var(--border);border-radius:8px;background:var(--bg);margin-bottom:10px}
+/* Phone-first, but on a laptop the forms centre instead of stretching edge to
+   edge. Last in the sheet so it beats the margin shorthands set above. */
+.pg>*{max-width:760px;margin-left:auto;margin-right:auto}
 /* PRINTABLE PO DOCUMENT */
 #poPrintArea{display:none}
 @media print{
